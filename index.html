@@ -463,19 +463,22 @@
         <span>⚠️ Estás abriendo un archivo local (<span class="mono">file://</span>). Para usar la cámara y sincronización, abrí siempre la web HTTPS publicada.</span>
       </div>
 
-      <!-- Configuración inicial (solo visible si NO hay ningún usuario ni local ni descargado) -->
+      <!-- Mensaje de validación visible en pantalla (evita errores silenciosos en celular) -->
+      <div id="authErrorMsg" class="banner banner-err hidden" role="alert"></div>
+
+      <!-- Configuración inicial (visible si NO hay ningún usuario Administrador cargado) -->
       <section id="authFirstRunBox" class="hidden col" style="gap:12px;">
         <div class="banner banner-info" style="margin-bottom:0;">
-          <span>🔐 <b>Instalación inicial</b>: no hay cuentas cargadas en este equipo. Conectá tu nube Supabase para traer tus usuarios o creá el primer Administrador.</span>
+          <span id="authFirstRunBannerText">🔐 <b>Instalación inicial</b>: no hay cuentas cargadas en este equipo. Conectá tu nube Supabase para traer tus usuarios o creá el primer Administrador.</span>
         </div>
 
         <button type="button" class="btn btn-ok btn-block" onclick="openCloudSetupModal()">☁️ Ya tengo datos en Supabase (Conectar nube)</button>
 
         <div style="text-align:center; font-size:12px; color:var(--muted); margin:2px 0;">— o creá el primer Administrador local —</div>
 
-        <form id="formFirstRun" class="col" style="gap:10px;" onsubmit="handleFirstRunSetup(event)">
-          <label class="field">Usuario Administrador
-            <input id="firstUser" type="text" autocomplete="username" placeholder="Ej: dueño o tu nombre" required />
+        <form id="formFirstRun" class="col" style="gap:10px;" novalidate onsubmit="handleFirstRunSetup(event)">
+          <label class="field">Usuario Administrador (sin espacios)
+            <input id="firstUser" type="text" autocomplete="username" placeholder="Ej: german" required />
           </label>
           <label class="field">Contraseña (mín. 6 caracteres)
             <div class="input-group">
@@ -500,7 +503,7 @@
           <button type="button" id="authTabRegister" class="btn" onclick="switchAuthTab('register')">Crear cuenta</button>
         </div>
 
-        <form id="formLogin" class="col" style="gap:12px;" onsubmit="handleLogin(event)">
+        <form id="formLogin" class="col" style="gap:12px;" novalidate onsubmit="handleLogin(event)">
           <label class="field">Usuario
             <input id="loginUser" type="text" autocomplete="username" placeholder="Tu usuario" required />
           </label>
@@ -513,7 +516,7 @@
           <button type="submit" class="btn btn-primary btn-block" style="margin-top:4px;">Ingresar al sistema</button>
         </form>
 
-        <form id="formRegister" class="col hidden" style="gap:12px;" onsubmit="handleRegister(event)">
+        <form id="formRegister" class="col hidden" style="gap:12px;" novalidate onsubmit="handleRegister(event)">
           <label class="field">Nuevo usuario (sin espacios)
             <input id="regUser" type="text" autocomplete="username" placeholder="Ej: lucas" required />
           </label>
@@ -534,7 +537,32 @@
             </div>
           </label>
           <div id="regTokenMissingWarn" class="banner banner-warn hidden" style="margin-bottom:0; font-size:12px;">
-            <span>🔒 Todavía no hay un Token privado configurado. Un Administrador debe definirlo en <b>Configuración → Seguridad y Token Admin</b>.</span>
+            <span>🔒 Todavía no hay un Token privado configurado (el token anterior fue deshabilitado por seguridad). Autorizá abajo con tu cuenta Admin actual para definir tu token y crear el nuevo Admin ahora, o <button type="button" class="btn btn-xs btn-primary" style="min-height:26px; padding:2px 8px;" onclick="switchAuthTab('login')">↩ Ir a Ingresar</button></span>
+          </div>
+          <!-- Alta de Token privado + nuevo Admin autorizada por un Admin existente -->
+          <div id="regBootstrapAuthWrap" class="card-soft col hidden" style="gap:10px;">
+            <div style="font-size:12px; font-weight:700;">Autorización con tu Administrador actual</div>
+            <label class="field">Usuario Administrador actual
+              <input id="regAuthAdminUser" type="text" autocomplete="off" placeholder="Tu usuario Admin existente" />
+            </label>
+            <label class="field">Contraseña del Administrador actual
+              <div class="input-group">
+                <input id="regAuthAdminPass" type="password" autocomplete="current-password" placeholder="Contraseña actual" />
+                <button type="button" class="input-group-btn" onclick="togglePwd('regAuthAdminPass', this)" aria-label="Mostrar contraseña">👁</button>
+              </div>
+            </label>
+            <label class="field">Definí tu nuevo Token privado (mín. 6 caracteres)
+              <div class="input-group">
+                <input id="regNewPrivateToken" type="password" autocomplete="new-password" placeholder="Elegí tu token secreto" />
+                <button type="button" class="input-group-btn" onclick="togglePwd('regNewPrivateToken', this)" aria-label="Mostrar token">👁</button>
+              </div>
+            </label>
+            <label class="field">Confirmar nuevo Token privado
+              <div class="input-group">
+                <input id="regNewPrivateTokenConfirm" type="password" autocomplete="new-password" placeholder="Repetí tu token secreto" />
+                <button type="button" class="input-group-btn" onclick="togglePwd('regNewPrivateTokenConfirm', this)" aria-label="Mostrar token">👁</button>
+              </div>
+            </label>
           </div>
           <button type="submit" id="btnRegSubmit" class="btn btn-ok btn-block">Crear cuenta e ingresar</button>
         </form>
@@ -1242,7 +1270,8 @@
         <h3 id="modalUserTitle" style="font-size:17px; font-weight:800;">Usuario</h3>
         <button type="button" class="btn btn-sm btn-ghost" onclick="closeModal('modalUser')">✕</button>
       </div>
-      <form class="col" style="gap:10px;" onsubmit="saveUserFromModal(event)">
+      <div id="usrModalError" class="banner banner-err hidden" role="alert" style="margin-bottom:10px;"></div>
+      <form class="col" style="gap:10px;" novalidate onsubmit="saveUserFromModal(event)">
         <input type="hidden" id="usrEditKey" />
         <label class="field">Usuario
           <input id="usrUsername" type="text" required placeholder="Sin espacios" />
@@ -2493,11 +2522,36 @@
     /* =========================================================================
        AUTENTICACIÓN, CONFIGURACIÓN INICIAL Y TOKEN PRIVADO DE ADMIN
        ========================================================================= */
+    function showAuthError(msg) {
+      const el = document.getElementById('authErrorMsg');
+      if (el) {
+        el.textContent = `⚠️ ${msg}`;
+        el.classList.remove('hidden');
+      }
+      toast(msg, 'err');
+      return false;
+    }
+
+    function clearAuthError() {
+      const el = document.getElementById('authErrorMsg');
+      if (el) {
+        el.textContent = '';
+        el.classList.add('hidden');
+      }
+    }
+
     function renderAuthState() {
-      const hasUsers = state.users.length > 0;
-      document.getElementById('authFirstRunBox').classList.toggle('hidden', hasUsers);
-      document.getElementById('authNormalBox').classList.toggle('hidden', !hasUsers);
-      if (hasUsers) {
+      clearAuthError();
+      const hasAdmin = state.users.some(u => u.role === 'admin');
+      document.getElementById('authFirstRunBox').classList.toggle('hidden', hasAdmin);
+      document.getElementById('authNormalBox').classList.toggle('hidden', !hasAdmin);
+      const firstRunBanner = document.getElementById('authFirstRunBannerText');
+      if (firstRunBanner) {
+        firstRunBanner.innerHTML = state.users.length > 0
+          ? '🔐 <b>Falta un Administrador</b>: hay cuentas operativas cargadas, pero ningún Administrador. Crealo abajo y definí tu token privado.'
+          : '🔐 <b>Instalación inicial</b>: no hay cuentas cargadas en este equipo. Conectá tu nube Supabase para traer tus usuarios o creá el primer Administrador.';
+      }
+      if (hasAdmin) {
         populateRegisterRoles();
         updateRegisterRoleUI();
       }
@@ -2518,6 +2572,7 @@
     }
 
     function switchAuthTab(tab) {
+      clearAuthError();
       document.getElementById('formLogin').classList.toggle('hidden', tab !== 'login');
       document.getElementById('formRegister').classList.toggle('hidden', tab !== 'register');
       document.getElementById('authTabLogin').classList.toggle('btn-primary', tab === 'login');
@@ -2534,7 +2589,12 @@
       const hasTok = hasCustomAdminToken();
       document.getElementById('regAdminCodeWrap').classList.toggle('hidden', !isAdmin || !hasTok);
       document.getElementById('regTokenMissingWarn').classList.toggle('hidden', !isAdmin || hasTok);
-      document.getElementById('btnRegSubmit').disabled = isAdmin && !hasTok;
+      document.getElementById('regBootstrapAuthWrap').classList.toggle('hidden', !isAdmin || hasTok);
+      const submitBtn = document.getElementById('btnRegSubmit');
+      submitBtn.disabled = false;
+      submitBtn.textContent = (isAdmin && !hasTok)
+        ? 'Guardar Token y crear Admin'
+        : 'Crear cuenta e ingresar';
 
       const hint = document.getElementById('regRoleHint');
       if (!state.config.allowEmployeeSelfRegister) {
@@ -2546,19 +2606,24 @@
 
     function handleFirstRunSetup(e) {
       e.preventDefault();
+      clearAuthError();
       unlockAudio();
       const uname = document.getElementById('firstUser').value.trim().replace(/\s+/g, '');
       const pass = document.getElementById('firstPass').value;
       const tok = document.getElementById('firstAdminToken').value.trim();
 
-      if (!uname) return toast('Ingresá un nombre de usuario válido', 'warn');
-      if (pass.length < MIN_PWD_LEN) return toast(`La contraseña debe tener al menos ${MIN_PWD_LEN} caracteres`, 'warn');
-      if (tok.length < MIN_TOKEN_LEN) return toast(`El token privado debe tener al menos ${MIN_TOKEN_LEN} caracteres`, 'warn');
-      if (tok.toUpperCase() === BLOCKED_LEGACY_TOKEN_SIG) return toast('Elegí un token privado propio distinto al anterior', 'err');
+      if (!uname) return showAuthError('Ingresá un nombre de usuario válido.');
+      if (pass.length < MIN_PWD_LEN) return showAuthError(`La contraseña debe tener al menos ${MIN_PWD_LEN} caracteres.`);
+      if (tok.length < MIN_TOKEN_LEN) return showAuthError(`El token privado debe tener al menos ${MIN_TOKEN_LEN} caracteres.`);
+      if (tok.toUpperCase() === BLOCKED_LEGACY_TOKEN_SIG) return showAuthError('Elegí un token privado propio distinto al anterior.');
 
       const user = { username: uname, role: 'admin', updatedAt: Date.now() };
       setUserPasswordHashed(user, pass);
-      state.users = [user];
+      // Preserva otros usuarios operativos si existían y limpia tombstones previos
+      delete state.deletedUsers[uname.toLowerCase()];
+      const existingIdx = state.users.findIndex(u => u.username.toLowerCase() === uname.toLowerCase());
+      if (existingIdx >= 0) state.users[existingIdx] = user;
+      else state.users.push(user);
 
       const tokSalt = makeSalt();
       state.config.adminCode = '';
@@ -2579,11 +2644,13 @@
 
     function handleLogin(e) {
       e.preventDefault();
+      clearAuthError();
       unlockAudio();
       const uname = document.getElementById('loginUser').value.trim();
       const pass = document.getElementById('loginPass').value;
+      if (!uname || !pass) return showAuthError('Completá usuario y contraseña.');
       const found = state.users.find(u => u.username.toLowerCase() === uname.toLowerCase() && verifyUserPassword(u, pass));
-      if (!found) return toast('Usuario o contraseña incorrectos', 'err');
+      if (!found) return showAuthError('Usuario o contraseña incorrectos.');
 
       // Migración transparente: si la cuenta aún tenía clave legacy en texto plano, se cifra al ingresar
       if (!found.passHash && pass) {
@@ -2602,26 +2669,65 @@
 
     function handleRegister(e) {
       e.preventDefault();
+      clearAuthError();
       unlockAudio();
       const uname = document.getElementById('regUser').value.trim().replace(/\s+/g, '');
       const pass = document.getElementById('regPass').value;
-      const role = document.getElementById('regRole').value;
-      if (!uname || pass.length < MIN_PWD_LEN) {
-        return toast(`Completá usuario y contraseña (mín. ${MIN_PWD_LEN} caracteres)`, 'warn');
+      const role = document.getElementById('regRole').value || 'admin';
+      if (!uname) return showAuthError('Ingresá un nombre de usuario válido (sin espacios).');
+      if (pass.length < MIN_PWD_LEN) {
+        return showAuthError(`La contraseña debe tener al menos ${MIN_PWD_LEN} caracteres.`);
       }
       if (state.users.some(u => u.username.toLowerCase() === uname.toLowerCase())) {
-        return toast('Ese usuario ya existe', 'err');
+        return showAuthError(`El usuario "${uname}" ya existe.`);
       }
+
+      let configuredNewToken = false;
       if (role === 'admin') {
         if (!hasCustomAdminToken()) {
-          return toast('Todavía no hay un Token privado de Admin configurado', 'err');
-        }
-        const code = document.getElementById('regAdminCode').value.trim();
-        if (!verifyAdminToken(code)) {
-          return toast('Token privado de autorización Admin incorrecto', 'err');
+          const authAdminUser = document.getElementById('regAuthAdminUser').value.trim();
+          const authAdminPass = document.getElementById('regAuthAdminPass').value;
+          const newTok = document.getElementById('regNewPrivateToken').value.trim();
+          const newTokConfirm = document.getElementById('regNewPrivateTokenConfirm').value.trim();
+
+          if (!authAdminUser || !authAdminPass) {
+            return showAuthError('Ingresá usuario y contraseña de tu Administrador actual para autorizar el alta.');
+          }
+          const existingAdmin = state.users.find(
+            u => u.role === 'admin' && u.username.toLowerCase() === authAdminUser.toLowerCase() && verifyUserPassword(u, authAdminPass)
+          );
+          if (!existingAdmin) {
+            return showAuthError('Usuario o contraseña del Administrador actual incorrectos.');
+          }
+          if (newTok.length < MIN_TOKEN_LEN) {
+            return showAuthError(`Tu nuevo Token privado debe tener al menos ${MIN_TOKEN_LEN} caracteres.`);
+          }
+          if (newTok !== newTokConfirm) {
+            return showAuthError('Los tokens privados ingresados no coinciden.');
+          }
+          if (newTok.toUpperCase() === BLOCKED_LEGACY_TOKEN_SIG) {
+            return showAuthError('Elegí un Token privado propio distinto al anterior.');
+          }
+
+          if (!existingAdmin.passHash && authAdminPass) {
+            setUserPasswordHashed(existingAdmin, authAdminPass);
+          }
+          const tokSalt = makeSalt();
+          state.config.adminCode = '';
+          state.config.adminCodeSalt = tokSalt;
+          state.config.adminCodeHash = hashSecret(newTok, tokSalt);
+          state.config.adminCodeUpdatedAt = Date.now();
+          state.config.legacyAdminTokenBlocked = false;
+          state.configUpdatedAt = Date.now();
+          configuredNewToken = true;
+        } else {
+          const code = document.getElementById('regAdminCode').value.trim();
+          if (!verifyAdminToken(code)) {
+            return showAuthError('Token privado de autorización Admin incorrecto.');
+          }
         }
       } else if (!state.config.allowEmployeeSelfRegister) {
-        return toast('El auto-registro de empleados está desactivado; pedile tu cuenta al Administrador.', 'err');
+        return showAuthError('El auto-registro de empleados está desactivado; pedile tu cuenta al Administrador.');
       }
 
       const newUser = { username: uname, role, updatedAt: Date.now() };
@@ -2633,12 +2739,16 @@
       document.getElementById('regUser').value = '';
       document.getElementById('regPass').value = '';
       document.getElementById('regAdminCode').value = '';
+      document.getElementById('regAuthAdminUser').value = '';
+      document.getElementById('regAuthAdminPass').value = '';
+      document.getElementById('regNewPrivateToken').value = '';
+      document.getElementById('regNewPrivateTokenConfirm').value = '';
 
       currentUser = deepClone(newUser);
       localStorage.setItem(LAST_USER_KEY, newUser.username);
       localStorage.setItem(SESSION_USER_KEY, newUser.username);
       renderApp();
-      toast('Cuenta creada correctamente', 'ok');
+      toast(configuredNewToken ? 'Token privado guardado y Administrador creado' : 'Cuenta creada correctamente', 'ok');
     }
 
     function logout() {
@@ -4049,27 +4159,50 @@
     function renderUsersTable() {
       const box = document.getElementById('adminUsersList');
       if (!box) return;
+      if (!state.users.length) {
+        box.innerHTML = `<div class="muted">No hay usuarios cargados.</div>`;
+        return;
+      }
       box.innerHTML = `
         <table>
           <thead><tr><th>Usuario</th><th>Rol</th><th>Seguridad</th><th>Acciones</th></tr></thead>
           <tbody>
-            ${state.users.map(u => `
-              <tr>
-                <td><b>${esc(u.username)}</b>${currentUser?.username === u.username ? ' <span class="pill pill-info">Vos</span>' : ''}</td>
-                <td><span class="pill">${esc(u.role)}</span></td>
-                <td><span class="pill ${u.passHash ? 'pill-ok' : 'pill-warn'}">${u.passHash ? 'SHA-256' : 'Legacy'}</span></td>
-                <td>
-                  <div class="row" style="gap:4px;">
-                    <button type="button" class="btn btn-xs" data-usr-action="edit" data-user="${esc(u.username)}">Editar</button>
-                    <button type="button" class="btn btn-xs btn-err" data-usr-action="del" data-user="${esc(u.username)}">Eliminar</button>
-                  </div>
-                </td>
-              </tr>`).join('')}
+            ${state.users.map(u => {
+              const roleBadge = u.role === 'admin' ? 'pill-info' : (u.role === 'deposito' ? 'pill-warn' : 'pill-ok');
+              const secBadge = u.passHash
+                ? '<span class="pill pill-ok">SHA-256</span>'
+                : '<span class="pill pill-warn">Legacy</span>';
+              const isSelf = currentUser && currentUser.username.toLowerCase() === u.username.toLowerCase();
+              return `
+                <tr>
+                  <td><b>${esc(u.username)}</b>${isSelf ? ' <span class="muted" style="font-size:11px;">(vos)</span>' : ''}</td>
+                  <td><span class="pill ${roleBadge}">${esc(u.role)}</span></td>
+                  <td>${secBadge}</td>
+                  <td>
+                    <div class="row" style="gap:4px;">
+                      <button type="button" class="btn btn-xs" data-usr-action="edit" data-user="${esc(u.username)}">Editar</button>
+                      <button type="button" class="btn btn-xs btn-err" data-usr-action="del" data-user="${esc(u.username)}" ${isSelf ? 'disabled' : ''}>🗑️</button>
+                    </div>
+                  </td>
+                </tr>`;
+            }).join('')}
           </tbody>
         </table>`;
     }
 
+    function showUserModalError(msg) {
+      const el = document.getElementById('usrModalError');
+      if (el) {
+        el.textContent = `⚠️ ${msg}`;
+        el.classList.remove('hidden');
+      }
+      toast(msg, 'err');
+      return false;
+    }
+
     function openUserModal(uname = '') {
+      const errEl = document.getElementById('usrModalError');
+      if (errEl) { errEl.textContent = ''; errEl.classList.add('hidden'); }
       const u = uname ? state.users.find(x => x.username === uname) : null;
       document.getElementById('modalUserTitle').textContent = u ? `Editar usuario: ${u.username}` : 'Nuevo usuario';
       document.getElementById('usrEditKey').value = u ? u.username.toLowerCase() : '';
@@ -4081,25 +4214,27 @@
 
     function saveUserFromModal(e) {
       e.preventDefault();
+      const errEl = document.getElementById('usrModalError');
+      if (errEl) { errEl.textContent = ''; errEl.classList.add('hidden'); }
       const editKey = document.getElementById('usrEditKey').value;
       const username = document.getElementById('usrUsername').value.trim().replace(/\s+/g, '');
       const pass = document.getElementById('usrPass').value;
       const role = document.getElementById('usrRole').value;
-      if (!username) return toast('Ingresá un nombre de usuario', 'warn');
+      if (!username) return showUserModalError('Ingresá un nombre de usuario válido (sin espacios).');
 
       if (editKey) {
         const u = state.users.find(x => x.username.toLowerCase() === editKey);
         if (!u) return;
         const admins = state.users.filter(x => x.role === 'admin').length;
         if (u.role === 'admin' && role !== 'admin' && admins <= 1) {
-          return toast('Debe quedar al menos 1 administrador', 'err');
+          return showUserModalError('Debe quedar al menos 1 administrador.');
         }
         if (username.toLowerCase() !== editKey && state.users.some(x => x.username.toLowerCase() === username.toLowerCase())) {
-          return toast('Ese nombre de usuario ya existe', 'err');
+          return showUserModalError(`El usuario "${username}" ya existe.`);
         }
         u.username = username;
         if (pass) {
-          if (pass.length < MIN_PWD_LEN) return toast(`Contraseña mínimo ${MIN_PWD_LEN} caracteres`, 'warn');
+          if (pass.length < MIN_PWD_LEN) return showUserModalError(`La contraseña debe tener al menos ${MIN_PWD_LEN} caracteres.`);
           setUserPasswordHashed(u, pass);
         }
         u.role = role;
@@ -4109,9 +4244,9 @@
           localStorage.setItem(SESSION_USER_KEY, u.username);
         }
       } else {
-        if (pass.length < MIN_PWD_LEN) return toast(`Contraseña mínimo ${MIN_PWD_LEN} caracteres`, 'warn');
+        if (pass.length < MIN_PWD_LEN) return showUserModalError(`La contraseña debe tener al menos ${MIN_PWD_LEN} caracteres.`);
         if (state.users.some(x => x.username.toLowerCase() === username.toLowerCase())) {
-          return toast('Ese usuario ya existe', 'err');
+          return showUserModalError(`El usuario "${username}" ya existe.`);
         }
         delete state.deletedUsers[username.toLowerCase()];
         const newUser = { username, role, updatedAt: Date.now() };
