@@ -618,6 +618,14 @@
                 <button type="button" onclick="closeScanner()" class="text-gray-400 hover:text-gray-700 font-black">✕</button>
             </div>
             <div id="reader" class="w-full rounded-xl overflow-hidden bg-black min-h-[220px]"></div>
+            <div id="scanner-diag" class="text-[11px] text-gray-500 dark:text-gray-400 break-words"></div>
+            <div class="flex gap-2">
+                <button type="button" onclick="retryScannerCamera()" class="flex-1 py-2 rounded-xl bg-gray-900 dark:bg-gray-700 text-white text-xs font-bold">🔄 Reintentar cámara</button>
+                <label class="flex-1 py-2 rounded-xl bg-orange-100 dark:bg-orange-500/20 text-orange-700 dark:text-orange-300 text-xs font-bold text-center cursor-pointer">
+                    📸 Foto de código
+                    <input type="file" accept="image/*" capture="environment" onchange="handleScannerPhotoFile(event)" class="hidden">
+                </label>
+            </div>
             <div class="flex gap-2">
                 <input id="manual-code" type="text" placeholder="O escribí el código (ej: PAP-001)" class="flex-1 px-3 py-2 rounded-xl border border-gray-300 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-xs">
                 <button type="button" onclick="submitManualCode()" class="px-3 py-2 rounded-xl bg-brand text-white text-xs font-black">Buscar</button>
@@ -1601,6 +1609,51 @@
             }
             statusEl.textContent = msg;
         }
+        function setScannerDiag(msg) {
+            const el = document.getElementById('scanner-diag');
+            if (el) el.textContent = msg || '';
+        }
+        async function retryScannerCamera() {
+            await openScanner(scannerTarget);
+        }
+        async function handleScannerPhotoFile(event) {
+            const file = event.target.files && event.target.files[0];
+            event.target.value = '';
+            if (!file) return;
+            try {
+                if ('BarcodeDetector' in window) {
+                    const bitmap = await createImageBitmap(file);
+                    const detector = new BarcodeDetector({
+                        formats: ['ean_13', 'ean_8', 'code_128', 'code_39', 'upc_a', 'upc_e', 'qr_code']
+                    });
+                    const codes = await detector.detect(bitmap);
+                    if (codes && codes.length && codes[0].rawValue) {
+                        handleScannedCode(codes[0].rawValue);
+                        return;
+                    }
+                }
+                if (window.Html5Qrcode) {
+                    const tmpId = 'scanner-file-tmp';
+                    let tmp = document.getElementById(tmpId);
+                    if (!tmp) {
+                        tmp = document.createElement('div');
+                        tmp.id = tmpId;
+                        tmp.className = 'hidden';
+                        document.body.appendChild(tmp);
+                    }
+                    const hq = new Html5Qrcode(tmpId);
+                    const decoded = await hq.scanFile(file, true);
+                    try { await hq.clear(); } catch (e) {}
+                    if (decoded) {
+                        handleScannedCode(decoded);
+                        return;
+                    }
+                }
+                toast('No se pudo leer el código en la foto. Escribilo abajo.');
+            } catch (err) {
+                toast('No se pudo leer la foto. Probá escribir el código.');
+            }
+        }
         async function stopNativeScanner() {
             if (scannerScanTimer) {
                 clearInterval(scannerScanTimer);
@@ -1617,6 +1670,7 @@
             await stopNativeScanner();
             const video = document.createElement('video');
             video.setAttribute('playsinline', '');
+            video.setAttribute('webkit-playsinline', '');
             video.setAttribute('autoplay', '');
             video.muted = true;
             video.style.width = '100%';
@@ -1629,6 +1683,7 @@
             const attempts = [
                 { video: { facingMode: { ideal: 'environment' } }, audio: false },
                 { video: { facingMode: 'environment' }, audio: false },
+                { video: { facingMode: 'user' }, audio: false },
                 { video: true, audio: false }
             ];
             let stream = null;
@@ -1653,6 +1708,7 @@
                         formats: ['ean_13', 'ean_8', 'code_128', 'code_39', 'upc_a', 'upc_e', 'qr_code']
                     });
                     setScannerStatus('Cámara activa — apuntá al código de barras.');
+                    setScannerDiag('Motor: getUserMedia + BarcodeDetector');
                     scannerScanTimer = setInterval(async () => {
                         if (video.readyState < 2) return;
                         try {
@@ -1665,71 +1721,51 @@
                     return;
                 } catch (e) {}
             }
-            setScannerStatus('Cámara activa. Si no lee automático, escribí el código abajo.');
+            setScannerStatus('Cámara activa. Si no lee automático, usá "Foto de código" o escribí abajo.');
+            setScannerDiag('Motor: getUserMedia (sin BarcodeDetector)');
         }
         async function openScanner(target) {
             scannerTarget = target;
             document.getElementById('modal-scanner').classList.remove('hidden');
             const readerEl = document.getElementById('reader');
             if (readerEl) readerEl.innerHTML = '';
+            setScannerDiag('');
 
             const isSecure = window.isSecureContext || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
             if (!isSecure) {
-                setScannerStatus('La cámara requiere HTTPS (o localhost). Usá el campo manual de abajo.');
+                setScannerStatus('La cámara requiere HTTPS. Usá "Foto de código" o el campo manual.');
+                setScannerDiag(`Origen actual: ${location.protocol}//${location.host}`);
                 return;
             }
             if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-                setScannerStatus('Este navegador no expone la cámara. Usá el campo manual de abajo.');
+                setScannerStatus('Este navegador no expone la cámara. Usá "Foto de código" o el campo manual.');
+                setScannerDiag('navigator.mediaDevices.getUserMedia no disponible');
                 return;
             }
 
-            setScannerStatus('Solicitando permiso de cámara...');
+            setScannerStatus('Abriendo cámara...');
             try {
-                if (scannerInstance) {
-                    try { await scannerInstance.stop(); } catch (e) {}
-                    try { await scannerInstance.clear(); } catch (e) {}
-                    scannerInstance = null;
-                }
-                if (window.Html5Qrcode) {
-                    scannerInstance = new Html5Qrcode('reader');
-                    const config = { fps: 10, qrbox: { width: 220, height: 150 }, rememberLastUsedCamera: true };
-                    try {
-                        await scannerInstance.start({ facingMode: { ideal: 'environment' } }, config, (decoded) => {
-                            handleScannedCode(decoded);
-                        });
-                        return;
-                    } catch (camErr) {
-                        try {
-                            const cams = await Html5Qrcode.getCameras();
-                            if (cams && cams.length) {
-                                const backCam = cams.find(c => /back|rear|environment|trasera/i.test(c.label)) || cams[0];
-                                await scannerInstance.start(backCam.id, config, (decoded) => {
-                                    handleScannedCode(decoded);
-                                });
-                                return;
-                            }
-                        } catch (e) {}
-                        try { await scannerInstance.clear(); } catch (e) {}
-                        scannerInstance = null;
-                    }
-                }
+                // Primero intentamos el stream nativo (evita bloqueos de html5-qrcode en Android/GitHub Pages)
                 await startNativeVideoFallback(readerEl);
             } catch (err) {
                 const name = err && err.name ? err.name : '';
+                const msg = err && err.message ? err.message : String(err || '');
+                setScannerDiag(`${name || 'Error'}: ${msg}`);
                 if (name === 'NotAllowedError' || name === 'PermissionDeniedError') {
-                    setScannerStatus('Permiso de cámara denegado. Habilitalo en el navegador y reintentá.');
+                    setScannerStatus('Permiso de cámara denegado. Tocá el candado de la URL → Permisos → Cámara → Permitir.');
                 } else if (name === 'NotFoundError' || name === 'DevicesNotFoundError') {
-                    setScannerStatus('No se detectó cámara en este dispositivo.');
+                    setScannerStatus('No se detectó cámara. Probá "Foto de código" o el ingreso manual.');
                 } else if (name === 'NotReadableError' || name === 'TrackStartError') {
-                    setScannerStatus('La cámara está en uso por otra app. Cerrala y reintentá.');
+                    setScannerStatus('La cámara está ocupada por otra app. Cerrala y tocá "Reintentar cámara".');
                 } else {
-                    setScannerStatus('No se pudo iniciar la cámara. Probá el código manual de abajo.');
+                    setScannerStatus('No se pudo abrir el video en vivo. Usá "Foto de código" o escribí abajo.');
                 }
                 toast('No se pudo abrir la cámara');
             }
         }
         async function closeScanner() {
             document.getElementById('modal-scanner').classList.add('hidden');
+            setScannerDiag('');
             await stopNativeScanner();
             if (scannerInstance) {
                 try { await scannerInstance.stop(); } catch (e) {}
