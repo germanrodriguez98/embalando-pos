@@ -440,7 +440,7 @@
       </div>
       <div class="toolbar">
         <span id="hdrSyncBadge" class="pill" style="cursor:pointer;" onclick="syncCloudNow()" title="Tocá para sincronizar ahora">Local</span>
-        <span id="hdrUserBadge" class="pill pill-info hidden"></span>
+        <button type="button" id="hdrUserBadge" class="pill pill-info hidden" style="border:1px solid var(--info); cursor:pointer; font-family:var(--font); min-height:34px; padding:5px 11px;" onclick="openProfileModal()" title="Abrir Mi Perfil, WhatsApp y Token privado"></button>
         <button type="button" id="btnSound" class="btn btn-sm" onclick="toggleSound()" title="Activar o silenciar sonido de pedidos">🔔 Sonido ON</button>
         <button type="button" id="btnTheme" class="btn btn-sm" onclick="toggleTheme()" title="Cambiar modo claro/oscuro">🌙</button>
         <button type="button" id="btnLogout" class="btn btn-sm btn-err hidden" onclick="logout()">Salir</button>
@@ -454,7 +454,7 @@
       <div class="row" style="margin-bottom:16px;">
         <div class="brand-logo">E</div>
         <div>
-          <h1 style="font-size:22px; font-weight:900;">Embalando POS</h1>
+          <h1 style="font-size:22px; font-weight:900;">Embalando POS <span class="pill" style="font-size:10px; padding:2px 7px; vertical-align:middle;">v3.7</span></h1>
           <div class="muted">Ventas, Stock, Depósito y Caja en la nube</div>
         </div>
       </div>
@@ -463,7 +463,6 @@
         <span>⚠️ Estás abriendo un archivo local (<span class="mono">file://</span>). Para usar la cámara y sincronización, abrí siempre la web HTTPS publicada.</span>
       </div>
 
-      <!-- Mensaje de validación visible en pantalla (evita errores silenciosos en celular) -->
       <div id="authErrorMsg" class="banner banner-err hidden" role="alert"></div>
 
       <!-- Configuración inicial (visible si NO hay ningún usuario Administrador cargado) -->
@@ -486,12 +485,18 @@
               <button type="button" class="input-group-btn" onclick="togglePwd('firstPass', this)" aria-label="Mostrar contraseña">👁</button>
             </div>
           </label>
-          <label class="field">Tu Token privado para dar de alta nuevos Admin (mín. 6 caracteres)
+          <label class="field">Confirmar contraseña
             <div class="input-group">
-              <input id="firstAdminToken" type="password" autocomplete="new-password" minlength="6" placeholder="Definí tu token secreto personal" required />
-              <button type="button" class="input-group-btn" onclick="togglePwd('firstAdminToken', this)" aria-label="Mostrar token">👁</button>
+              <input id="firstPassConfirm" type="password" autocomplete="new-password" minlength="6" placeholder="Repetí tu contraseña" required />
+              <button type="button" class="input-group-btn" onclick="togglePwd('firstPassConfirm', this)" aria-label="Mostrar contraseña">👁</button>
             </div>
           </label>
+          <label class="field">Tu WhatsApp para recuperación de cuenta (opcional, recomendado)
+            <input id="firstPhone" type="tel" autocomplete="tel" placeholder="Ej: 2235550038" />
+          </label>
+          <div class="muted" style="font-size:11px;">
+            🔐 Después de ingresar, tocá <b>👤 Mi Perfil</b> arriba (o <b>Configuración → Seguridad</b>) para definir tu <b>Token privado</b> y así impedir nuevos Administradores sin ese token.
+          </div>
           <button type="submit" class="btn btn-primary btn-block">Crear Administrador e ingresar</button>
         </form>
       </section>
@@ -514,11 +519,17 @@
             </div>
           </label>
           <button type="submit" class="btn btn-primary btn-block" style="margin-top:4px;">Ingresar al sistema</button>
+          <div style="text-align:center;">
+            <button type="button" class="btn btn-xs btn-ghost" style="color:var(--accent);" onclick="openRecoverModal('pass')">🔑 ¿Olvidaste tu usuario o contraseña?</button>
+          </div>
         </form>
 
         <form id="formRegister" class="col hidden" style="gap:12px;" novalidate onsubmit="handleRegister(event)">
           <label class="field">Nuevo usuario (sin espacios)
             <input id="regUser" type="text" autocomplete="username" placeholder="Ej: lucas" required />
+          </label>
+          <label class="field">WhatsApp para recuperación (opcional)
+            <input id="regPhone" type="tel" autocomplete="tel" placeholder="Ej: 2235550038" />
           </label>
           <label class="field">Contraseña (mín. 6 caracteres)
             <div class="input-group">
@@ -535,11 +546,11 @@
               <input id="regAdminCode" type="password" autocomplete="off" placeholder="Ingresá tu token privado de Admin" />
               <button type="button" class="input-group-btn" onclick="togglePwd('regAdminCode', this)" aria-label="Mostrar token">👁</button>
             </div>
+            <span class="muted" style="font-size:11px; font-weight:400;">¿No recordás el token? Ingresá con tu Admin actual y creá usuarios en Admin → Usuarios o cambiá el token en Mi Perfil.</span>
           </label>
           <div id="regTokenMissingWarn" class="banner banner-warn hidden" style="margin-bottom:0; font-size:12px;">
-            <span>🔒 Todavía no hay un Token privado configurado (el token anterior fue deshabilitado por seguridad). Autorizá abajo con tu cuenta Admin actual para definir tu token y crear el nuevo Admin ahora, o <button type="button" class="btn btn-xs btn-primary" style="min-height:26px; padding:2px 8px;" onclick="switchAuthTab('login')">↩ Ir a Ingresar</button></span>
+            <span>🔓 Todavía no hay un Token privado configurado. Autorizá con tu cuenta Admin actual para crear este nuevo Admin (el token podés activarlo ahora o después en <b>👤 Mi Perfil</b>), o <button type="button" class="btn btn-xs btn-primary" style="min-height:26px; padding:2px 8px;" onclick="switchAuthTab('login')">↩ Ir a Ingresar</button></span>
           </div>
-          <!-- Alta de Token privado + nuevo Admin autorizada por un Admin existente -->
           <div id="regBootstrapAuthWrap" class="card-soft col hidden" style="gap:10px;">
             <div style="font-size:12px; font-weight:700;">Autorización con tu Administrador actual</div>
             <label class="field">Usuario Administrador actual
@@ -551,13 +562,13 @@
                 <button type="button" class="input-group-btn" onclick="togglePwd('regAuthAdminPass', this)" aria-label="Mostrar contraseña">👁</button>
               </div>
             </label>
-            <label class="field">Definí tu nuevo Token privado (mín. 6 caracteres)
+            <label class="field">Definí tu Token privado (opcional ahora, mín. 6 car.)
               <div class="input-group">
-                <input id="regNewPrivateToken" type="password" autocomplete="new-password" placeholder="Elegí tu token secreto" />
+                <input id="regNewPrivateToken" type="password" autocomplete="new-password" placeholder="Dejar vacío para configurarlo en Mi Perfil" />
                 <button type="button" class="input-group-btn" onclick="togglePwd('regNewPrivateToken', this)" aria-label="Mostrar token">👁</button>
               </div>
             </label>
-            <label class="field">Confirmar nuevo Token privado
+            <label class="field">Confirmar Token privado (si lo escribiste arriba)
               <div class="input-group">
                 <input id="regNewPrivateTokenConfirm" type="password" autocomplete="new-password" placeholder="Repetí tu token secreto" />
                 <button type="button" class="input-group-btn" onclick="togglePwd('regNewPrivateTokenConfirm', this)" aria-label="Mostrar token">👁</button>
@@ -571,6 +582,12 @@
           <button type="button" class="btn btn-xs btn-ghost" onclick="openCloudSetupModal()">☁️ Conectar / sincronizar con Supabase</button>
         </div>
       </section>
+
+      <div id="authErrorMsgBottom" class="banner banner-err hidden" role="alert" style="margin-top:12px; margin-bottom:0;"></div>
+
+      <div style="margin-top:10px; text-align:center;">
+        <button type="button" class="btn btn-xs btn-ghost" onclick="openAuthDiagModal()">🩺 ¿No te deja entrar o crear Admin? Ver diagnóstico</button>
+      </div>
     </div>
   </main>
 
@@ -588,13 +605,13 @@
         <button type="button" id="subTabMyRequests" class="btn btn-sm" onclick="switchSellerSubTab('requests')">📦 Mis Pedidos (<span id="myReqCount">0</span>)</button>
       </div>
       <div class="row">
-        <span class="pill" id="sellerCurrencyPill">ARS $</span>
+        <span class="pill" id="sellerCurrencyPill">$</span>
         <button type="button" class="btn btn-sm btn-primary" onclick="openScanner('seller')">📷 Escanear / Foto</button>
       </div>
     </div>
 
     <section id="sellerCatalogSection" class="seller-layout">
-      <div class="col" style="gap:10px;">
+      <div id="sellerCatalogCol" class="col" style="gap:10px;">
         <div class="card" style="padding:12px;">
           <div class="row" style="gap:8px;">
             <input id="sellerSearch" type="search" placeholder="Buscar por nombre, categoría o código + Enter..." style="flex:1; min-width:180px;" oninput="renderSellerCatalog()" onkeydown="handleSellerSearchKey(event)" />
@@ -774,12 +791,17 @@
 
   <!-- ======================== VISTA: ADMIN ======================== -->
   <main id="viewAdmin" class="container hidden">
+    <div id="admNoTokenReminder" class="banner banner-warn hidden">
+      <span>🔓 <b>Protegé tu cuenta:</b> todavía no definiste tu <b>Token privado</b> para impedir que se creen nuevos Administradores sin permiso.</span>
+      <button type="button" class="btn btn-sm btn-primary" onclick="openProfileModal('security')">🔐 Configurar Token en Mi Perfil</button>
+    </div>
+
     <div class="between" style="margin-bottom:10px;">
       <div class="tabs" style="margin-bottom:0;">
         <button type="button" id="admTabSummary" class="btn btn-sm btn-primary" onclick="switchAdminTab('summary')">📊 Resumen</button>
         <button type="button" id="admTabProducts" class="btn btn-sm" onclick="switchAdminTab('products')">📦 Catálogo</button>
         <button type="button" id="admTabCash" class="btn btn-sm" onclick="switchAdminTab('cash')">💰 Caja y Stock</button>
-        <button type="button" id="admTabConfig" class="btn btn-sm" onclick="switchAdminTab('config')">⚙️ Configuración</button>
+        <button type="button" id="admTabConfig" class="btn btn-sm" onclick="switchAdminTab('config')">⚙️ Configuración <span id="admConfigBadge" class="hidden" style="background:var(--err); color:#fff; border-radius:999px; font-size:10px; padding:1px 6px;">0</span></button>
       </div>
       <div class="row">
         <button type="button" class="btn btn-sm btn-outline-accent" onclick="enterSellerMode()">🛒 Modo Vendedor</button>
@@ -923,6 +945,9 @@
           <label class="field">Teléfono
             <input id="cfgPhone" type="text" />
           </label>
+          <label class="field">WhatsApp recuperación (opc.)
+            <input id="cfgRecoveryPhone" type="tel" placeholder="Si vacío usa el teléfono comercial" />
+          </label>
           <label class="field">CUIT (opcional)
             <input id="cfgCuit" type="text" placeholder="Ej: 20-12345678-9" />
           </label>
@@ -957,7 +982,7 @@
           <button type="button" class="btn btn-xs btn-info" onclick="migrateAllLegacyPasswords()">🔒 Cifrar todas ahora</button>
         </div>
 
-        <form class="col" style="gap:10px;" onsubmit="saveCustomAdminToken(event)">
+        <form class="col" style="gap:10px;" novalidate onsubmit="saveCustomAdminToken(event)">
           <div id="cfgCurrentAuthWrap" class="hidden">
             <label class="field">Autorización actual (tu contraseña de Admin o tu token actual)
               <div class="input-group">
@@ -1035,6 +1060,10 @@
           <h2 style="font-size:18px; font-weight:800;">👥 Usuarios y Permisos</h2>
           <button type="button" class="btn btn-sm btn-primary" onclick="openUserModal()">➕ Nuevo usuario</button>
         </div>
+        <div id="adminRecoveryRequestsWrap" class="hidden" style="margin-bottom:12px;">
+          <div style="font-size:13px; font-weight:800; color:var(--accent); margin-bottom:6px;">🔑 Solicitudes de recuperación pendientes</div>
+          <div id="adminRecoveryRequestsList" class="col" style="gap:6px;"></div>
+        </div>
         <div id="adminUsersList" class="table-wrap"></div>
       </div>
 
@@ -1064,7 +1093,7 @@
       <p class="muted" style="margin-bottom:12px;">
         Ingresá la URL y la clave pública (<span class="mono">publishable</span> o <span class="mono">anon</span>) de tu proyecto para descargar tus usuarios, catálogo y ventas.
       </p>
-      <form class="col" style="gap:10px;" onsubmit="connectCloudFromAuth(event)">
+      <form class="col" style="gap:10px;" novalidate onsubmit="connectCloudFromAuth(event)">
         <label class="field">Supabase URL
           <input id="authSupaUrl" type="text" placeholder="https://xgfrajxhgbeksmnczuab.supabase.co" required />
         </label>
@@ -1074,11 +1103,31 @@
             <button type="button" class="input-group-btn" onclick="togglePwd('authSupaKey', this)" aria-label="Mostrar clave">👁</button>
           </div>
         </label>
+        <div id="authCloudErr" class="banner banner-err hidden" style="margin-bottom:0;"></div>
         <div class="row" style="justify-content:flex-end; margin-top:4px;">
           <button type="button" class="btn" onclick="closeModal('modalCloudSetup')">Cancelar</button>
-          <button type="submit" class="btn btn-ok">Conectar y descargar</button>
+          <button type="submit" id="btnAuthCloudSubmit" class="btn btn-ok">Conectar y descargar</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- ======================== MODAL: DIAGNÓSTICO DE ACCESO ======================== -->
+  <div id="modalAuthDiag" class="modal-backdrop hidden" onclick="backdropClose(event,'modalAuthDiag')">
+    <div class="modal-box" style="max-width:520px;">
+      <div class="modal-head">
+        <h3 style="font-size:18px; font-weight:800;">🩺 Diagnóstico de Acceso (v3.7)</h3>
+        <button type="button" class="btn btn-sm btn-ghost" onclick="closeModal('modalAuthDiag')">✕</button>
+      </div>
+      <div id="authDiagSummary" class="card-soft muted mono" style="font-size:12px; white-space:pre-line; margin-bottom:12px;"></div>
+      <div class="muted" style="font-size:12px; margin-bottom:6px;">
+        Si ya existía un Administrador viejo y olvidaste su contraseña (o quedó sin clave válida), ejecutá este SQL en <b>Supabase → SQL Editor</b>. Reinicia <b>únicamente</b> los usuarios y el token (conserva productos, fotos, ventas, caja y pedidos). Después tocá <b>Conectar / sincronizar con Supabase → Conectar y descargar</b> para volver a crear tu Administrador.
+      </div>
+      <textarea id="authResetSqlBox" readonly class="mono" style="min-height:145px; font-size:11px; margin-bottom:10px;"></textarea>
+      <div class="row" style="justify-content:flex-end;">
+        <button type="button" class="btn btn-sm" onclick="copyResetUsersSql()">📋 Copiar SQL</button>
+        <button type="button" class="btn btn-sm btn-primary" onclick="closeModal('modalAuthDiag')">Cerrar</button>
+      </div>
     </div>
   </div>
 
@@ -1276,24 +1325,211 @@
         <label class="field">Usuario
           <input id="usrUsername" type="text" required placeholder="Sin espacios" />
         </label>
+        <label class="field">WhatsApp para recuperación (opcional)
+          <input id="usrPhone" type="tel" autocomplete="tel" placeholder="Ej: 2235550038" />
+        </label>
         <label class="field">Contraseña (mín. 6 caracteres; dejar vacía para conservar al editar)
           <div class="input-group">
             <input id="usrPass" type="password" autocomplete="new-password" placeholder="Contraseña segura" />
             <button type="button" class="input-group-btn" onclick="togglePwd('usrPass', this)" aria-label="Mostrar">👁</button>
           </div>
         </label>
-        <label class="field">Rol
-          <select id="usrRole">
-            <option value="vendedor">Vendedor</option>
-            <option value="deposito">Depósito</option>
-            <option value="admin">Administrador</option>
-          </select>
-        </label>
-        <div class="row" style="justify-content:flex-end; margin-top:6px;">
-          <button type="button" class="btn" onclick="closeModal('modalUser')">Cancelar</button>
-          <button type="submit" class="btn btn-ok">Guardar usuario</button>
+  <!-- ======================== MODAL: MI PERFIL Y SEGURIDAD ======================== -->
+  <div id="modalProfile" class="modal-backdrop hidden" onclick="backdropClose(event,'modalProfile')">
+    <div class="modal-box" style="max-width:480px;">
+      <div class="modal-head">
+        <div>
+          <h3 style="font-size:18px; font-weight:800;">👤 Mi Perfil</h3>
+          <div id="profRoleSub" class="muted" style="font-size:12px;"></div>
         </div>
+        <button type="button" class="btn btn-sm btn-ghost" onclick="closeModal('modalProfile')">✕</button>
+      </div>
+
+      <div id="profMsg" class="banner banner-err hidden" role="alert" style="margin-bottom:10px;"></div>
+
+      <form class="col" style="gap:10px;" novalidate onsubmit="saveProfileInfo(event)">
+        <label class="field">Usuario
+          <input id="profUsername" type="text" autocomplete="username" required />
+        </label>
+        <label class="field">Mi WhatsApp (para recuperar usuario/contraseña)
+          <input id="profPhone" type="tel" autocomplete="tel" placeholder="Ej: 2235550038" />
+        </label>
+        <div class="grid-2" style="gap:8px;">
+          <label class="field">Nueva contraseña (opc.)
+            <div class="input-group">
+              <input id="profNewPass" type="password" autocomplete="new-password" placeholder="Vacío = no cambiar" />
+              <button type="button" class="input-group-btn" onclick="togglePwd('profNewPass', this)" aria-label="Mostrar">👁</button>
+            </div>
+          </label>
+          <label class="field">Confirmar nueva clave
+            <div class="input-group">
+              <input id="profNewPassConfirm" type="password" autocomplete="new-password" placeholder="Repetí si cambiás" />
+              <button type="button" class="input-group-btn" onclick="togglePwd('profNewPassConfirm', this)" aria-label="Mostrar">👁</button>
+            </div>
+          </label>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">💾 Guardar mis datos</button>
       </form>
+
+      <div id="profAdminTokenBox" class="hidden" style="margin-top:16px; padding-top:14px; border-top:1px solid var(--border);">
+        <div class="between" style="margin-bottom:6px;">
+          <h4 style="font-size:15px; font-weight:800;">🔐 Token privado de Admin</h4>
+          <span id="profTokenBadge" class="pill pill-warn">Sin token</span>
+        </div>
+        <p class="muted" style="font-size:12px; margin-bottom:10px;">
+          Al activar tu Token privado, nadie podrá crear un nuevo Administrador desde el login sin ingresarlo. Se guarda cifrado (<span class="mono">SHA-256 + salt</span>).
+        </p>
+        <form class="col" style="gap:8px;" novalidate onsubmit="saveProfileAdminToken(event)">
+          <label id="profCurAuthWrap" class="field hidden">Autorización actual (tu contraseña de Admin o tu token actual)
+            <div class="input-group">
+              <input id="profCurrentAuth" type="password" autocomplete="current-password" placeholder="Necesario para cambiar o revocar" />
+              <button type="button" class="input-group-btn" onclick="togglePwd('profCurrentAuth', this)" aria-label="Mostrar">👁</button>
+            </div>
+          </label>
+          <div class="grid-2" style="gap:8px;">
+            <label class="field">Nuevo Token (mín. 6 car.)
+              <div class="input-group">
+                <input id="profNewToken" type="password" autocomplete="new-password" placeholder="Elegí tu token" />
+                <button type="button" class="input-group-btn" onclick="togglePwd('profNewToken', this)" aria-label="Mostrar">👁</button>
+              </div>
+            </label>
+            <label class="field">Confirmar Token
+              <div class="input-group">
+                <input id="profNewTokenConfirm" type="password" autocomplete="new-password" placeholder="Repetí tu token" />
+                <button type="button" class="input-group-btn" onclick="togglePwd('profNewTokenConfirm', this)" aria-label="Mostrar">👁</button>
+              </div>
+            </label>
+          </div>
+          <div class="row">
+            <button type="submit" class="btn btn-ok" style="flex:1;">🔒 Activar / Guardar Token</button>
+            <button type="button" id="profBtnRevokeToken" class="btn btn-err hidden" onclick="revokeProfileAdminToken()">Revocar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================== MODAL: RECUPERAR USUARIO O CONTRASEÑA (WHATSAPP) ======================== -->
+  <div id="modalRecover" class="modal-backdrop hidden" onclick="backdropClose(event,'modalRecover')">
+    <div class="modal-box" style="max-width:480px;">
+      <div class="modal-head">
+        <h3 style="font-size:18px; font-weight:800;">🔑 Recuperar acceso</h3>
+        <button type="button" class="btn btn-sm btn-ghost" onclick="closeModal('modalRecover')">✕</button>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:12px;">
+        <button type="button" id="recTabPass" class="btn btn-sm btn-primary" onclick="switchRecoverTab('pass')">Olvidé mi contraseña</button>
+        <button type="button" id="recTabUser" class="btn btn-sm" onclick="switchRecoverTab('user')">Olvidé mi usuario</button>
+      </div>
+
+      <div id="recErrorMsg" class="banner banner-err hidden" role="alert" style="margin-bottom:10px;"></div>
+      <div id="recSuccessMsg" class="banner banner-ok hidden" role="status" style="margin-bottom:10px;"></div>
+
+      <!-- TAB: OLVIDÉ MI CONTRASEÑA -->
+      <section id="recSectionPass" class="col" style="gap:10px;">
+        <label class="field">Tu usuario
+          <input id="recPassUser" type="text" autocomplete="username" placeholder="Ej: lucas o german" />
+        </label>
+
+        <!-- Paso A: Solicitar código por WhatsApp al Admin -->
+        <div class="card-soft col" style="gap:8px;">
+          <div style="font-size:13px; font-weight:800;">1. Pedir código de 6 dígitos por WhatsApp</div>
+          <div class="muted" style="font-size:12px;">Envía una solicitud al WhatsApp del Administrador. El Admin te responde con un código único (válido 15 min) para que cambies tu clave sin crear una cuenta nueva.</div>
+          <button type="button" class="btn btn-ok btn-sm btn-block" onclick="handleRecoverPassRequestWa()">📲 Solicitar código por WhatsApp</button>
+        </div>
+
+        <!-- Paso B: Ingresar código recibido por WhatsApp -->
+        <form class="card-soft col" style="gap:8px;" novalidate onsubmit="handleRecoverPassWithCode(event)">
+          <div style="font-size:13px; font-weight:800;">2. Ya recibí el código por WhatsApp</div>
+          <label class="field">Código de 6 dígitos
+            <input id="recPassCode" type="text" inputmode="numeric" maxlength="6" placeholder="Ej: 482910" class="mono" />
+          </label>
+          <div class="grid-2" style="gap:8px;">
+            <label class="field">Nueva contraseña
+              <div class="input-group">
+                <input id="recPassNew" type="password" autocomplete="new-password" placeholder="Mín. 6 car." />
+                <button type="button" class="input-group-btn" onclick="togglePwd('recPassNew', this)" aria-label="Mostrar">👁</button>
+              </div>
+            </label>
+            <label class="field">Repetir contraseña
+              <div class="input-group">
+                <input id="recPassNewConfirm" type="password" autocomplete="new-password" placeholder="Confirmar" />
+                <button type="button" class="input-group-btn" onclick="togglePwd('recPassNewConfirm', this)" aria-label="Mostrar">👁</button>
+              </div>
+            </label>
+          </div>
+          <button type="submit" class="btn btn-primary btn-sm btn-block">Cambiar contraseña e ingresar</button>
+        </form>
+
+        <!-- Paso C: Si sos Admin y recordás tu Token privado -->
+        <form id="recAdminTokenResetForm" class="card-soft col hidden" style="gap:8px;" novalidate onsubmit="handleRecoverPassWithToken(event)">
+          <div style="font-size:13px; font-weight:800;">3. ¿Sos Admin y recordás tu Token privado?</div>
+          <label class="field">Tu Token privado de Admin
+            <div class="input-group">
+              <input id="recPassAdminToken" type="password" autocomplete="off" placeholder="Tu token secreto" />
+              <button type="button" class="input-group-btn" onclick="togglePwd('recPassAdminToken', this)" aria-label="Mostrar">👁</button>
+            </div>
+          </label>
+          <div class="grid-2" style="gap:8px;">
+            <label class="field">Nueva contraseña Admin
+              <input id="recPassAdminNew" type="password" autocomplete="new-password" placeholder="Mín. 6 car." />
+            </label>
+            <label class="field">Confirmar contraseña
+              <input id="recPassAdminNewConfirm" type="password" autocomplete="new-password" placeholder="Confirmar" />
+            </label>
+          </div>
+          <button type="submit" class="btn btn-info btn-sm btn-block">Restablecer clave Admin con Token</button>
+        </form>
+      </section>
+
+      <!-- TAB: OLVIDÉ MI USUARIO -->
+      <section id="recSectionUser" class="hidden col" style="gap:10px;">
+        <div class="card-soft col" style="gap:8px;">
+          <div style="font-size:13px; font-weight:800;">Pedir recordatorio de usuario por WhatsApp</div>
+          <div class="muted" style="font-size:12px;">Ingresá tu WhatsApp registrado. Se abre una solicitud al Administrador para que te reenvíe tu usuario exacto en 1 toque.</div>
+          <label class="field">Tu WhatsApp registrado
+            <input id="recUserPhone" type="tel" autocomplete="tel" placeholder="Ej: 2235550038" />
+          </label>
+          <button type="button" class="btn btn-ok btn-sm btn-block" onclick="handleRecoverUserRequestWa()">📲 Pedir mi usuario por WhatsApp</button>
+        </div>
+
+        <form id="recUserAdminTokenForm" class="card-soft col hidden" style="gap:8px;" novalidate onsubmit="handleRecoverUserWithToken(event)">
+          <div style="font-size:13px; font-weight:800;">¿Sos Admin y recordás tu Token privado?</div>
+          <label class="field">Tu Token privado de Admin
+            <div class="input-group">
+              <input id="recUserAdminToken" type="password" autocomplete="off" placeholder="Tu token secreto" />
+              <button type="button" class="input-group-btn" onclick="togglePwd('recUserAdminToken', this)" aria-label="Mostrar">👁</button>
+            </div>
+          </label>
+          <button type="submit" class="btn btn-info btn-sm btn-block">Ver mi usuario Administrador</button>
+        </form>
+      </section>
+
+      <div style="margin-top:12px; text-align:center;">
+        <button type="button" class="btn btn-xs btn-ghost" onclick="closeModal('modalRecover'); openAuthDiagModal();">¿Perdiste acceso total como único Admin? Ver recuperación SQL</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================== MODAL: ADMIN — ENVIAR CÓDIGO DE RECUPERACIÓN POR WHATSAPP ======================== -->
+  <div id="modalRecoveryCode" class="modal-backdrop hidden" onclick="backdropClose(event,'modalRecoveryCode')">
+    <div class="modal-box" style="max-width:420px;">
+      <div class="modal-head">
+        <h3 style="font-size:17px; font-weight:800;">🔑 Código de recuperación</h3>
+        <button type="button" class="btn btn-sm btn-ghost" onclick="closeModal('modalRecoveryCode')">✕</button>
+      </div>
+      <div id="recCodeUserInfo" class="muted" style="margin-bottom:10px; font-size:13px;"></div>
+      <div class="card-soft" style="text-align:center; padding:16px; margin-bottom:12px;">
+        <div class="muted" style="font-size:11px; margin-bottom:4px;">Código temporal (válido 15 minutos, un solo uso)</div>
+        <div id="recCodeBigValue" class="mono" style="font-size:32px; font-weight:900; letter-spacing:6px; color:var(--accent);">000000</div>
+      </div>
+      <label class="field" style="margin-bottom:10px;">WhatsApp de destino (se guarda en el perfil si lo completás)
+        <input id="recCodeTargetPhone" type="tel" placeholder="Ej: 2235550038" />
+      </label>
+      <div class="grid-2" style="gap:8px;">
+        <button type="button" class="btn btn-ok" onclick="sendGeneratedCodeWa()">📲 Enviar por WhatsApp</button>
+        <button type="button" class="btn" onclick="copyGeneratedCode()">📋 Copiar mensaje</button>
+      </div>
     </div>
   </div>
 
@@ -1320,15 +1556,17 @@
 
   <script>
     /* =========================================================================
-       EMBALANDO POS — NÚCLEO DE PRODUCCIÓN AUDITADO (Single-File)
-       - Sin accesos de prueba ni credenciales por defecto en el código.
+       EMBALANDO POS — NÚCLEO DE PRODUCCIÓN AUDITADO (v3.6 Single-File)
+       - Sin accesos de prueba ni credenciales/tokens por defecto en el código.
        - Token privado de Admin configurable por el dueño (SHA-256 + salt).
        - Contraseñas de usuario cifradas (migración transparente desde legacy).
+       - Auto-Sync inteligente con Supabase + respaldo IndexedDB / localStorage.
        - Event delegation con data-* para evitar errores con comillas y XSS.
        ========================================================================= */
     const STORAGE_KEY = 'embalando_pos_state_v3';
     const SYNC_META_KEY = 'embalando_pos_sync_meta_v1';
     const THEME_KEY = 'embalando_theme';
+    const SOUND_MUTED_KEY = 'embalando_sound_muted';
     const LAST_USER_KEY = 'embalando_last_user';
     const SESSION_USER_KEY = 'embalando_session_user';
     const IDB_NAME = 'embalando_pos_db';
@@ -1341,70 +1579,98 @@
     const PHOTO_JPEG_QUALITY = 0.68;
     const MIN_PWD_LEN = 6;
     const MIN_TOKEN_LEN = 6;
-    // Se construye sin exponer literal de token en el código fuente
+    const RECOVERY_CODE_TTL_MS = 15 * 60 * 1000;
+    const MAX_RECOVERY_ATTEMPTS = 5;
     const BLOCKED_LEGACY_TOKEN_SIG = ['ADMIN', '2026'].join('');
+    const APP_VERSION = 'v3.7';
+    const BASE_TITLE = 'Embalando — POS, Stock y Depósito';
 
-    // Estado base de producción (sin usuarios ni token público predefinidos)
+    const RESET_USERS_SQL = [
+      "update public.embalando_state",
+      "set payload = jsonb_set(",
+      "      jsonb_set(",
+      "        jsonb_set(payload, '{users}', '[]'::jsonb, true),",
+      "        '{deletedUsers}', '{}'::jsonb, true",
+      "      ),",
+      "      '{config}',",
+      "      coalesce(payload->'config', '{}'::jsonb) || '{\"adminCode\":\"\",\"adminCodeHash\":\"\",\"adminCodeSalt\":\"\",\"adminCodeUpdatedAt\":0,\"legacyAdminTokenBlocked\":false}'::jsonb,",
+      "      true",
+      "    ),",
+      "    updated_at = now()",
+      "where id = 'default';"
+    ].join('\n');
+
+    /* =========================================================================
+       ESTADO POR DEFECTO (Cero usuarios ni tokens de prueba)
+       ========================================================================= */
     const defaultState = {
       catalogInitialized: true,
       configUpdatedAt: 0,
-      deletedProductIds: [],
-      deletedProducts: {},
-      deletedUsers: {},
+      updatedAt: 0,
       config: {
         storeName: 'Embalando',
         address: 'Jacinto Peralta Ramos 1835',
         phone: '2235550038',
+        recoveryPhone: '',
         cuit: '',
         currency: '$',
-        ticketFooter: '¡Gracias por tu compra! — Embalando',
+        ticketFooter: '¡Gracias por tu compra!',
+        allowEmployeeSelfRegister: false,
         adminCode: '',
         adminCodeHash: '',
         adminCodeSalt: '',
         adminCodeUpdatedAt: 0,
         legacyAdminTokenBlocked: false,
-        allowEmployeeSelfRegister: false,
         supabaseUrl: 'https://xgfrajxhgbeksmnczuab.supabase.co',
         supabaseAnonKey: ''
       },
       users: [],
+      deletedUsers: {},
+      deletedProducts: {},
+      deletedProductIds: [],
       products: [
-        { id: 'p1', code: 'CAJ-001', category: 'Cajas', name: 'Caja Kraft 30x20x10', tax: 21, price: 850, cost: 520, stock: 120, minStock: 20, photo: '', discounts: [{ minQty: 10, pct: 5 }, { minQty: 50, pct: 12 }], updatedAt: 1 },
-        { id: 'p2', code: 'CAJ-002', category: 'Cajas', name: 'Caja Kraft 40x30x20', tax: 21, price: 1450, cost: 910, stock: 65, minStock: 15, photo: '', discounts: [{ minQty: 10, pct: 6 }, { minQty: 30, pct: 10 }], updatedAt: 1 },
-        { id: 'p3', code: 'CIN-001', category: 'Cintas', name: 'Cinta Embalar Transp. 48mm', tax: 21, price: 2100, cost: 1350, stock: 48, minStock: 12, photo: '', discounts: [{ minQty: 6, pct: 8 }, { minQty: 36, pct: 15 }], updatedAt: 1 },
-        { id: 'p4', code: 'CIN-002', category: 'Cintas', name: 'Cinta Impresa Frágil Roja', tax: 21, price: 2800, cost: 1800, stock: 18, minStock: 8, photo: '', discounts: [{ minQty: 6, pct: 7 }], updatedAt: 1 },
-        { id: 'p5', code: 'FIL-001', category: 'Film', name: 'Film Stretch 50cm x 2kg', tax: 21, price: 6900, cost: 4500, stock: 30, minStock: 8, photo: '', discounts: [{ minQty: 4, pct: 5 }, { minQty: 12, pct: 10 }], updatedAt: 1 },
-        { id: 'p6', code: 'PRO-001', category: 'Protección', name: 'Pluribol Burbuja 1m x 10m', tax: 21, price: 5400, cost: 3400, stock: 14, minStock: 5, photo: '', discounts: [{ minQty: 3, pct: 5 }], updatedAt: 1 },
-        { id: 'p7', code: 'BOL-001', category: 'Bolsas', name: 'Bolsa Camiseta 40x50 (x100)', tax: 21, price: 3200, cost: 2050, stock: 40, minStock: 10, photo: '', discounts: [{ minQty: 5, pct: 8 }], updatedAt: 1 },
-        { id: 'p8', code: 'SOB-001', category: 'Sobres', name: 'Sobre Madera A4 (x50)', tax: 21, price: 4100, cost: 2600, stock: 22, minStock: 6, photo: '', discounts: [{ minQty: 4, pct: 7 }], updatedAt: 1 }
+        { id: 'p_caj_1', code: 'CAJ-001', category: 'Cajas', name: 'Caja Kraft 30x20x10', price: 1200, cost: 680, stock: 80, minStock: 15, tax: 21, photo: '', discounts: [{ minQty: 10, pct: 5 }, { minQty: 50, pct: 12 }], updatedAt: 1 },
+        { id: 'p_caj_2', code: 'CAJ-002', category: 'Cajas', name: 'Caja Kraft 40x30x20', price: 1850, cost: 1050, stock: 50, minStock: 10, tax: 21, photo: '', discounts: [{ minQty: 10, pct: 5 }, { minQty: 30, pct: 10 }], updatedAt: 1 },
+        { id: 'p_cin_1', code: 'CIN-001', category: 'Cintas', name: 'Cinta Embalar Transparente 48mm x 100m', price: 2400, cost: 1400, stock: 60, minStock: 12, tax: 21, photo: '', discounts: [{ minQty: 6, pct: 7 }, { minQty: 36, pct: 15 }], updatedAt: 1 },
+        { id: 'p_cin_2', code: 'CIN-002', category: 'Cintas', name: 'Cinta Impresa Frágil 48mm x 100m', price: 2950, cost: 1750, stock: 35, minStock: 10, tax: 21, photo: '', discounts: [{ minQty: 6, pct: 5 }], updatedAt: 1 },
+        { id: 'p_fil_1', code: 'FIL-001', category: 'Film', name: 'Film Stretch Transparente 50cm x 2kg', price: 8900, cost: 5600, stock: 24, minStock: 6, tax: 21, photo: '', discounts: [{ minQty: 6, pct: 8 }], updatedAt: 1 },
+        { id: 'p_bol_1', code: 'BOL-001', category: 'Bolsas', name: 'Bolsa E-Commerce Negra 30x40 (Pack x100)', price: 9500, cost: 5800, stock: 40, minStock: 8, tax: 21, photo: '', discounts: [{ minQty: 5, pct: 10 }], updatedAt: 1 },
+        { id: 'p_pro_1', code: 'PRO-001', category: 'Protección', name: 'Rollo Pluribol Burbuja 1m x 50m', price: 18500, cost: 12000, stock: 12, minStock: 3, tax: 21, photo: '', discounts: [{ minQty: 3, pct: 6 }], updatedAt: 1 },
+        { id: 'p_sob_1', code: 'SOB-001', category: 'Sobres', name: 'Sobre Burbuja A4 Kraft 22x32', price: 650, cost: 340, stock: 150, minStock: 25, tax: 21, photo: '', discounts: [{ minQty: 25, pct: 8 }, { minQty: 100, pct: 15 }], updatedAt: 1 }
       ],
       sales: [],
       cashMovements: [],
       stockMovements: [],
       requests: [],
-      updatedAt: 0
+      recoveryRequests: []
     };
 
-    // Estado en memoria
-    let state = deepClone(defaultState);
+    /* =========================================================================
+       VARIABLES GLOBALES DE SESIÓN Y UI
+       ========================================================================= */
+    let state = null;
     let currentUser = null;
     let adminImpersonatingSeller = false;
-    let sellerCategoryFilter = 'Todas';
     let cart = [];
     let cartMode = 'sale';
     let payMethod = 'Efectivo';
-    let soundEnabled = true;
+    let sellerCategoryFilter = 'Todas';
     let whFilter = 'pending';
     let adminRange = 'today';
+    let activeSellerTab = 'catalog';
+    let activeAdminTab = 'summary';
     let qtyAction = null;
     let lastTicket = null;
     let tempProductPhoto = '';
+    let generatedRecoveryInfo = null;
     let seenRequestIds = new Set();
+    let seenRecoveryIds = new Set();
     let confirmCallback = null;
     let titleFlashTimer = null;
-    const BASE_TITLE = 'Embalando — POS, Stock y Depósito';
+    let lastRuntimeError = '';
+    let quotaWarnShown = false;
 
-    // Escáner con control de concurrencia y sesión
+    // Escáner
     let scannerContext = 'seller';
     let scannerStream = null;
     let scannerDetectTimer = null;
@@ -1415,8 +1681,14 @@
     let scannerHandled = false;
     const VISUAL_SIG_CACHE = new Map();
 
-    // Sincronización en la nube
-    let syncMeta = { lastRemoteIso: '', syncDirty: false, pendingStockDeltas: {}, autoSyncEnabled: true, lastOkAt: '' };
+    // Sincronización
+    let syncMeta = {
+      lastRemoteIso: '',
+      syncDirty: false,
+      pendingStockDeltas: {},
+      autoSyncEnabled: true,
+      lastOkAt: ''
+    };
     let isSyncing = false;
     let queuedPush = false;
     let localMutationSeq = 0;
@@ -1424,9 +1696,56 @@
     let autoPollTimer = null;
     let lastSyncBadgeMode = 'local';
     let lastSyncErrorMsg = '';
+
+    // Audio
     let sharedAudioCtx = null;
     let audioUnlocked = false;
-    let activeSellerTab = 'catalog';
+    let soundMuted = false;
+
+    /* =========================================================================
+       DIAGNÓSTICO GLOBAL Y WRAPPERS SEGUROS DE STORAGE
+       ========================================================================= */
+    window.addEventListener('error', (ev) => {
+      if (ev && ev.message) lastRuntimeError = `${ev.message} (L${ev.lineno || '?'})`;
+    });
+    window.addEventListener('unhandledrejection', (ev) => {
+      const msg = ev?.reason?.message || String(ev?.reason || '');
+      if (msg) lastRuntimeError = `Promise: ${msg}`;
+    });
+
+    function lsGet(key) {
+      try { return localStorage.getItem(key); } catch { return null; }
+    }
+    function lsSet(key, val) {
+      try { localStorage.setItem(key, String(val)); return true; } catch { return false; }
+    }
+    function lsRemove(key) {
+      try { localStorage.removeItem(key); return true; } catch { return false; }
+    }
+    function copyTextSafe(txt, okMsg = 'Copiado') {
+      const str = String(txt || '');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(str).then(() => toast(okMsg, 'ok')).catch(() => fallbackCopy(str, okMsg));
+      } else {
+        fallbackCopy(str, okMsg);
+      }
+    }
+    function fallbackCopy(str, okMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = str;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try {
+        document.execCommand('copy');
+        toast(okMsg, 'ok');
+      } catch {
+        toast('No se pudo copiar automáticamente; seleccionalo manualmente.', 'warn');
+      }
+      ta.remove();
+    }
 
     /* =========================================================================
        CRIPTOGRAFÍA LIGERA (SHA-256 síncrono estándar FIPS 180-4 + salt)
@@ -1460,12 +1779,10 @@
       for (const word of [hi, lo]) {
         msg.push((word >>> 24) & 0xff, (word >>> 16) & 0xff, (word >>> 8) & 0xff, word & 0xff);
       }
-
       let h0 = 0x6a09e667, h1 = 0xbb67ae85, h2 = 0x3c6ef372, h3 = 0xa54ff53a;
       let h4 = 0x510e527f, h5 = 0x9b05688c, h6 = 0x1f83d9ab, h7 = 0x5be0cd19;
       const rotr = (n, x) => (x >>> n) | (x << (32 - n));
       const w = new Array(64);
-
       for (let i = 0; i < msg.length; i += 64) {
         for (let j = 0; j < 16; j++) {
           const idx = i + j * 4;
@@ -1515,7 +1832,7 @@
     }
 
     function hasCustomAdminToken() {
-      return Boolean(state.config.adminCodeHash && state.config.adminCodeSalt);
+      return Boolean(state && state.config.adminCodeHash && state.config.adminCodeSalt);
     }
 
     function verifyAdminToken(candidate) {
@@ -1542,6 +1859,12 @@
       delete user.pass;
       delete user.password;
       user.updatedAt = Date.now();
+    }
+
+    function isUsableUser(u) {
+      if (!u) return false;
+      if (u.passHash && u.passSalt) return true;
+      return String(u.pass ?? u.password ?? '').length > 0;
     }
 
     /* =========================================================================
@@ -1632,7 +1955,6 @@
       el.type = isPwd ? 'text' : 'password';
       if (btn) btn.textContent = isPwd ? '🙈' : '👁';
     }
-    // SVG data URI completamente URL-encoded: cero comillas que rompan atributos HTML
     function placeholderSvg(category = '') {
       const c = normText(category);
       let emoji = '📦';
@@ -1655,7 +1977,7 @@
        TEMA CLARO / OSCURO
        ========================================================================= */
     function initTheme() {
-      let saved = localStorage.getItem(THEME_KEY);
+      let saved = lsGet(THEME_KEY);
       if (!saved) {
         saved = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
       }
@@ -1669,8 +1991,128 @@
     }
     function toggleTheme() {
       const next = document.body.classList.contains('dark') ? 'light' : 'dark';
-      localStorage.setItem(THEME_KEY, next);
+      lsSet(THEME_KEY, next);
       applyTheme(next);
+    }
+
+    /* =========================================================================
+       AUDIO & NOTIFICACIONES DEL SISTEMA (DEPÓSITO ESTILO PEDIDOSYA)
+       ========================================================================= */
+    function loadSoundPref() {
+      soundMuted = lsGet(SOUND_MUTED_KEY) === '1';
+      updateSoundButton();
+    }
+    function updateSoundButton() {
+      const btn = document.getElementById('btnSound');
+      if (!btn) return;
+      btn.textContent = soundMuted ? '🔕 Silencio' : '🔔 Sonido ON';
+    }
+    function toggleSound() {
+      soundMuted = !soundMuted;
+      lsSet(SOUND_MUTED_KEY, soundMuted ? '1' : '0');
+      updateSoundButton();
+      if (!soundMuted) {
+        unlockAudio();
+        playBeep(880, 0.08);
+      }
+      updateAudioBanner();
+    }
+    function ensureAudioCtx() {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return null;
+      if (!sharedAudioCtx) sharedAudioCtx = new Ctx();
+      if (sharedAudioCtx.state === 'suspended') {
+        sharedAudioCtx.resume().catch(() => {});
+      }
+      return sharedAudioCtx;
+    }
+    function unlockAudio() {
+      try {
+        const ctx = ensureAudioCtx();
+        if (ctx && ctx.state === 'running') audioUnlocked = true;
+        else if (ctx) {
+          ctx.resume().then(() => { audioUnlocked = true; updateAudioBanner(); }).catch(() => {});
+        }
+      } catch {}
+      updateAudioBanner();
+    }
+    function enableWarehouseAudio() {
+      soundMuted = false;
+      lsSet(SOUND_MUTED_KEY, '0');
+      updateSoundButton();
+      unlockAudio();
+      playPedidosYaSound();
+      toast('Alerta sonora activada', 'ok');
+    }
+    function updateAudioBanner() {
+      const banner = document.getElementById('audioUnlockBanner');
+      if (!banner) return;
+      const show = currentUser && currentUser.role === 'deposito' && (!audioUnlocked || soundMuted);
+      banner.classList.toggle('hidden', !show);
+    }
+    function playBeep(freq = 880, dur = 0.1, delay = 0, vol = 0.12) {
+      if (soundMuted) return;
+      try {
+        const ctx = ensureAudioCtx();
+        if (!ctx) return;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        const start = ctx.currentTime + delay;
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, start);
+        gain.gain.setValueAtTime(0.001, start);
+        gain.gain.exponentialRampToValueAtTime(vol, start + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, start + dur);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(start);
+        osc.stop(start + dur + 0.02);
+      } catch {}
+    }
+    function playPedidosYaSound() {
+      if (soundMuted) return;
+      unlockAudio();
+      // Secuencia brillante de pedido entrante
+      playBeep(784, 0.14, 0.00, 0.18);   // G5
+      playBeep(1046, 0.16, 0.14, 0.20);  // C6
+      playBeep(1318, 0.22, 0.28, 0.22);  // E6
+      playBeep(1046, 0.14, 0.56, 0.18);  // C6
+      playBeep(1318, 0.28, 0.70, 0.24);  // E6
+      try { if (navigator.vibrate) navigator.vibrate([180, 90, 220]); } catch {}
+    }
+    function requestNotificationPermission() {
+      if (!('Notification' in window)) {
+        return toast('Este navegador no admite notificaciones del sistema', 'warn');
+      }
+      Notification.requestPermission().then(res => {
+        if (res === 'granted') {
+          toast('Avisos del sistema habilitados', 'ok');
+          notifySystem('Embalando Depósito', 'Notificaciones listas para pedidos entrantes.');
+        } else {
+          toast('Permiso de avisos bloqueado por el navegador', 'warn');
+        }
+      }).catch(() => {});
+    }
+    function notifySystem(title, body) {
+      if (!('Notification' in window) || Notification.permission !== 'granted') return;
+      try {
+        new Notification(title, { body, tag: 'embalando-pedido', renotify: true });
+      } catch {}
+    }
+    function flashPageTitle(alertText) {
+      if (titleFlashTimer) clearInterval(titleFlashTimer);
+      let flip = false;
+      let ticks = 0;
+      titleFlashTimer = setInterval(() => {
+        document.title = flip ? BASE_TITLE : alertText;
+        flip = !flip;
+        ticks++;
+        if (ticks >= 12 || !document.hidden) {
+          clearInterval(titleFlashTimer);
+          titleFlashTimer = null;
+          if (!document.hidden) document.title = BASE_TITLE;
+        }
+      }, 900);
     }
 
     /* =========================================================================
@@ -1679,7 +2121,6 @@
     function cleanSupabaseUrl(url) {
       let u = String(url || '').trim();
       if (!u) return '';
-      // Si el usuario pegó por error el link del panel de Supabase, extraer project ref
       const dashMatch = u.match(/supabase\.com\/dashboard\/project\/([a-z0-9]+)/i);
       if (dashMatch && dashMatch[1]) return `https://${dashMatch[1]}.supabase.co`;
       if (!/^https?:\/\//i.test(u)) u = 'https://' + u;
@@ -1705,6 +2146,7 @@
       return headers;
     }
     function hasSupabase() {
+      if (!state || !state.config) return false;
       const url = cleanSupabaseUrl(state.config.supabaseUrl);
       const key = String(state.config.supabaseAnonKey || '').trim();
       return Boolean(url && key && detectSupabaseKeyType(key) !== 'secret');
@@ -1715,11 +2157,47 @@
       if (!badge || !input) return;
       const t = detectSupabaseKeyType(input.value);
       badge.className = 'pill';
-      if (t === 'empty') { badge.textContent = 'Sin clave'; }
+      if (t === 'empty') badge.textContent = 'Sin clave';
       else if (t === 'publishable') { badge.textContent = 'Publishable OK'; badge.classList.add('pill-ok'); }
       else if (t === 'jwt') { badge.textContent = 'Legacy anon JWT OK'; badge.classList.add('pill-ok'); }
       else if (t === 'secret') { badge.textContent = '⚠️ Clave SECRET prohibida'; badge.classList.add('pill-err'); }
       else { badge.textContent = 'Formato desconocido'; badge.classList.add('pill-warn'); }
+    }
+    function describeSupabaseHttpError(status, detail = '') {
+      if (status === 401) return 'HTTP 401: Supabase rechazó la API Key. Revisá que sea la clave pública (publishable o anon legacy) sin espacios.';
+      if (status === 403) return 'HTTP 403: Permisos bloqueados (RLS). Ejecutá supabase_embalando_completo.sql en SQL Editor.';
+      if (status === 404) return 'HTTP 404: No se encontró la tabla embalando_state o la URL tiene /rest/v1/. Revisá la URL base.';
+      return `HTTP ${status}${detail ? `: ${detail.slice(0, 120)}` : ''}`;
+    }
+
+    async function supabaseFetch(path, opts = {}, overrideUrl = null, overrideKey = null) {
+      const baseUrl = cleanSupabaseUrl(overrideUrl !== null ? overrideUrl : state.config.supabaseUrl);
+      const key = String(overrideKey !== null ? overrideKey : state.config.supabaseAnonKey).trim();
+      if (!baseUrl || !key) return { ok: false, status: 0, errorText: 'Falta URL o API Key de Supabase.' };
+      if (detectSupabaseKeyType(key) === 'secret') return { ok: false, status: 0, errorText: 'Nunca uses una clave secret / service_role en el navegador.' };
+
+      const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const timer = ctrl ? setTimeout(() => ctrl.abort(), SYNC_TIMEOUT_MS) : null;
+      try {
+        const res = await fetch(`${baseUrl}/rest/v1/${path}`, {
+          ...opts,
+          headers: buildSupabaseHeaders(key, opts.headers || {}),
+          signal: ctrl ? ctrl.signal : undefined
+        });
+        if (timer) clearTimeout(timer);
+        const text = await res.text();
+        let data = null;
+        try { data = text ? JSON.parse(text) : null; } catch { data = text; }
+        if (!res.ok) {
+          const msg = (data && typeof data === 'object' && (data.message || data.hint || data.error)) || text || '';
+          return { ok: false, status: res.status, data, errorText: describeSupabaseHttpError(res.status, String(msg)) };
+        }
+        return { ok: true, status: res.status, data, errorText: '' };
+      } catch (err) {
+        if (timer) clearTimeout(timer);
+        const msg = err?.name === 'AbortError' ? 'Tiempo de espera agotado (timeout)' : (err?.message || 'Sin conexión a internet');
+        return { ok: false, status: 0, data: null, errorText: msg };
+      }
     }
 
     /* =========================================================================
@@ -1758,12 +2236,25 @@
       if (!username) return null;
       const rawRole = String(u.role || 'vendedor').toLowerCase();
       const role = ['admin', 'vendedor', 'deposito'].includes(rawRole) ? rawRole : 'vendedor';
-      const out = { username, role, updatedAt: Number(u.updatedAt || 1) };
+      const out = {
+        username,
+        role,
+        phone: String(u.phone || u.whatsapp || '').trim(),
+        updatedAt: Number(u.updatedAt || 1)
+      };
+      if (u.recovery && typeof u.recovery === 'object' && u.recovery.codeHash && u.recovery.codeSalt) {
+        out.recovery = {
+          codeHash: String(u.recovery.codeHash),
+          codeSalt: String(u.recovery.codeSalt),
+          expiresAt: Number(u.recovery.expiresAt || 0),
+          attempts: Math.max(0, Number(u.recovery.attempts || 0)),
+          requestedAt: Number(u.recovery.requestedAt || 0)
+        };
+      }
       if (u.passHash && u.passSalt) {
         out.passHash = String(u.passHash);
         out.passSalt = String(u.passSalt);
       } else {
-        // Conserva temporalmente clave legacy para no bloquear cuentas ya existentes en Supabase
         out.pass = String(u.pass ?? u.password ?? '');
       }
       return out;
@@ -1784,12 +2275,12 @@
       cfg.supabaseUrl = cleanSupabaseUrl(cfg.supabaseUrl || base.config.supabaseUrl);
       cfg.supabaseAnonKey = String(cfg.supabaseAnonKey || '').trim();
       cfg.storeName = String(cfg.storeName || 'Embalando').trim();
+      cfg.recoveryPhone = String(cfg.recoveryPhone || '').trim();
       cfg.currency = String(cfg.currency || '$').trim() || '$';
       cfg.allowEmployeeSelfRegister = Boolean(cfg.allowEmployeeSelfRegister);
       cfg.adminCodeUpdatedAt = Number(cfg.adminCodeUpdatedAt || 0);
       cfg.legacyAdminTokenBlocked = Boolean(cfg.legacyAdminTokenBlocked);
 
-      // Auditoría de token de Admin: nunca permitir el token público anterior ni guardarlo en texto plano
       const legacyToken = String(cfg.adminCode || '').trim();
       if (legacyToken) {
         if (legacyToken.toUpperCase() === BLOCKED_LEGACY_TOKEN_SIG) {
@@ -1846,13 +2337,24 @@
         cashMovements: Array.isArray(raw.cashMovements) ? raw.cashMovements : [],
         stockMovements: Array.isArray(raw.stockMovements) ? raw.stockMovements : [],
         requests: Array.isArray(raw.requests) ? raw.requests : [],
+        recoveryRequests: Array.isArray(raw.recoveryRequests) ? raw.recoveryRequests : [],
         updatedAt: Number(raw.updatedAt || Date.now())
       };
     }
 
+    function prepareRemotePayload(st) {
+      const copy = deepClone(st);
+      if (copy.config) {
+        // Nunca subir la API key ni ningún token en texto plano a la base/backup
+        delete copy.config.supabaseAnonKey;
+        delete copy.config.adminCode;
+      }
+      return copy;
+    }
+
     function loadSyncMeta() {
       try {
-        const raw = localStorage.getItem(SYNC_META_KEY);
+        const raw = lsGet(SYNC_META_KEY);
         if (!raw) return;
         const p = JSON.parse(raw);
         if (p && typeof p === 'object') {
@@ -1867,7 +2369,7 @@
       } catch {}
     }
     function saveSyncMeta() {
-      try { localStorage.setItem(SYNC_META_KEY, JSON.stringify(syncMeta)); } catch {}
+      lsSet(SYNC_META_KEY, JSON.stringify(syncMeta));
     }
     function recordStockDelta(productId, delta) {
       const n = Number(delta || 0);
@@ -1898,7 +2400,11 @@
         if (!('indexedDB' in window)) return resolve(null);
         try {
           const req = indexedDB.open(IDB_NAME, 1);
-          req.onupgradeneeded = () => { if (!req.result.objectStoreNames.contains(IDB_STORE)) req.result.createObjectStore(IDB_STORE); };
+          req.onupgradeneeded = () => {
+            if (!req.result.objectStoreNames.contains(IDB_STORE)) {
+              req.result.createObjectStore(IDB_STORE);
+            }
+          };
           req.onsuccess = () => resolve(req.result);
           req.onerror = () => resolve(null);
         } catch { resolve(null); }
@@ -1923,7 +2429,43 @@
       });
     }
 
-    let quotaWarnShown = false;
+    function loadInitialState() {
+      const raw = lsGet(STORAGE_KEY);
+      if (raw) {
+        try {
+          state = normalizeState(JSON.parse(raw));
+          return;
+        } catch (err) {
+          lastRuntimeError = `loadInitialState: ${err?.message || err}`;
+        }
+      }
+      state = normalizeState(deepClone(defaultState));
+    }
+
+    async function hydrateFromIDBIfRicher() {
+      try {
+        const raw = await readIDB();
+        if (!raw) return;
+        const parsed = normalizeState(JSON.parse(raw));
+        const localHasUsers = state.users.length > 0;
+        const idbHasUsers = parsed.users.length > 0;
+        const idbIsNewer = Number(parsed.updatedAt || 0) > Number(state.updatedAt || 0);
+        if ((!localHasUsers && idbHasUsers) || idbIsNewer) {
+          const keepUrl = state.config.supabaseUrl;
+          const keepKey = state.config.supabaseAnonKey;
+          state = parsed;
+          if (!state.config.supabaseUrl && keepUrl) state.config.supabaseUrl = keepUrl;
+          if (!state.config.supabaseAnonKey && keepKey) state.config.supabaseAnonKey = keepKey;
+          const sessionUname = lsGet(SESSION_USER_KEY);
+          if (sessionUname && !currentUser) {
+            const found = state.users.find(u => u.username.toLowerCase() === sessionUname.toLowerCase());
+            if (found) currentUser = deepClone(found);
+          }
+          renderApp();
+        }
+      } catch {}
+    }
+
     function saveState(opts = {}) {
       const skipCloudPush = Boolean(opts.skipCloudPush);
       if (!skipCloudPush) {
@@ -1931,618 +2473,645 @@
         localMutationSeq++;
       }
       state.deletedProductIds = Object.keys(state.deletedProducts || {}).slice(-400);
-      const raw = JSON.stringify(state);
+
+      let raw = '{}';
       try {
-        localStorage.setItem(STORAGE_KEY, raw);
-      } catch {
-        if (!quotaWarnShown) {
-          quotaWarnShown = true;
-          toast('Almacenamiento local casi lleno; usando IndexedDB + Nube. Usá fotos más livianas.', 'warn');
-        }
+        raw = JSON.stringify(state);
+      } catch (err) {
+        lastRuntimeError = `saveState JSON: ${err?.message || err}`;
+        toast('Error al serializar datos locales', 'err');
+        return;
+      }
+
+      const okLs = lsSet(STORAGE_KEY, raw);
+      if (!okLs && !quotaWarnShown) {
+        quotaWarnShown = true;
+        toast('Almacenamiento rápido lleno: se sigue guardando en IndexedDB y Nube.', 'warn');
       }
       writeIDB(raw);
-      if (!skipCloudPush && hasSupabase()) {
+
+      if (!skipCloudPush) {
         syncMeta.syncDirty = true;
         saveSyncMeta();
-        updateSyncBadge('dirty');
-        scheduleAutoPush();
-      }
-    }
-
-    function loadInitialState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) state = normalizeState(JSON.parse(raw));
-      } catch {}
-    }
-    async function hydrateFromIDBIfRicher() {
-      const raw = await readIDB();
-      if (!raw) return;
-      try {
-        const idbState = normalizeState(JSON.parse(raw));
-        const idbScore = idbState.sales.length + idbState.products.length + idbState.requests.length + idbState.users.length;
-        const lsScore = state.sales.length + state.products.length + state.requests.length + state.users.length;
-        if ((!state.users.length && idbState.users.length) || (!state.products.length && idbState.products.length) || idbScore > lsScore || idbState.updatedAt > (state.updatedAt || 0) + 2000) {
-          if (!idbState.config.supabaseAnonKey && state.config.supabaseAnonKey) idbState.config.supabaseAnonKey = state.config.supabaseAnonKey;
-          if (!idbState.config.supabaseUrl && state.config.supabaseUrl) idbState.config.supabaseUrl = state.config.supabaseUrl;
-          state = idbState;
-          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
-          renderApp();
+        if (hasSupabase() && syncMeta.autoSyncEnabled) {
+          updateSyncBadge('dirty');
+          scheduleAutoPush();
+        } else {
+          updateSyncBadge();
         }
-      } catch {}
+      }
     }
 
     /* =========================================================================
-       SINCRONIZACIÓN EN LA NUBE (AUTO-SYNC + MERGE LWW + DELTAS DE STOCK)
+       FUSIÓN INTELIGENTE Y AUTO-SYNC CON SUPABASE
        ========================================================================= */
-    function updateSyncBadge(mode = lastSyncBadgeMode, detail = '') {
-      if (!hasSupabase()) mode = 'local';
-      lastSyncBadgeMode = mode;
-      if (mode === 'error') lastSyncErrorMsg = detail || lastSyncErrorMsg;
-      const badge = document.getElementById('hdrSyncBadge');
-      const cfgStatus = document.getElementById('cfgSyncStatus');
-      if (badge) {
-        badge.className = 'pill';
-        badge.style.cursor = 'pointer';
-        if (mode === 'local') { badge.textContent = 'Local'; badge.title = 'Configurá Supabase para sincronizar en la nube'; }
-        else if (mode === 'ok') { badge.textContent = 'Auto-Sync OK'; badge.classList.add('pill-ok'); badge.title = syncMeta.lastOkAt ? `Última sync: ${syncMeta.lastOkAt}` : 'Conectado'; }
-        else if (mode === 'syncing') { badge.textContent = 'Sincronizando...'; badge.classList.add('pill-warn'); }
-        else if (mode === 'dirty') { badge.textContent = 'Pendiente...'; badge.classList.add('pill-warn'); }
-        else if (mode === 'offline' || mode === 'offline_dirty') { badge.textContent = mode === 'offline_dirty' ? 'Offline (pend.)' : 'Offline'; badge.classList.add('pill-warn'); }
-        else if (mode === 'paused') { badge.textContent = 'Sync pausado'; badge.classList.add('pill-warn'); }
-        else if (mode === 'error') { badge.textContent = 'Error nube'; badge.classList.add('pill-err'); badge.title = detail || lastSyncErrorMsg; }
-      }
-      if (cfgStatus) {
-        if (mode === 'local') cfgStatus.textContent = 'Modo local (sin clave pública cargada).';
-        else if (mode === 'ok') cfgStatus.textContent = `Conectado · Última sync: ${syncMeta.lastOkAt || 'ahora'}`;
-        else if (mode === 'dirty') cfgStatus.textContent = 'Cambios locales pendientes de subir...';
-        else if (mode === 'syncing') cfgStatus.textContent = 'Sincronizando con Supabase...';
-        else if (mode === 'offline' || mode === 'offline_dirty') cfgStatus.textContent = 'Sin internet; se sincronizará solo al volver.';
-        else if (mode === 'paused') cfgStatus.textContent = 'Auto-Sync pausado (tocá el botón Sync para actualizar).';
-        else if (mode === 'error') cfgStatus.textContent = `Error: ${detail || lastSyncErrorMsg || 'revisá URL o clave'}`;
-      }
-    }
-
-    async function fetchWithTimeout(url, opts = {}, ms = SYNC_TIMEOUT_MS) {
-      const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), ms);
-      try { return await fetch(url, { ...opts, signal: ctrl.signal }); }
-      finally { clearTimeout(timer); }
-    }
-
-    function snapshotRequestStatuses(reqs) {
-      const m = new Map();
-      if (Array.isArray(reqs)) for (const r of reqs) if (r?.id) m.set(r.id, r.status);
-      return m;
-    }
-
-    function unionById(localArr, remoteArr, mergeFn) {
+    function mergeById(localArr, remoteArr, maxLen = 1000, resolver = null) {
       const map = new Map();
-      for (const item of [...(remoteArr || []), ...(localArr || [])]) {
-        if (!item || !item.id) continue;
-        if (!map.has(item.id)) map.set(item.id, deepClone(item));
-        else if (mergeFn) map.set(item.id, mergeFn(map.get(item.id), item));
+      for (const item of (Array.isArray(remoteArr) ? remoteArr : [])) {
+        if (item && item.id) map.set(String(item.id), item);
       }
-      return Array.from(map.values()).sort((a, b) => {
-        const ta = Number(a.createdAtMs || 0);
-        const tb = Number(b.createdAtMs || 0);
-        if (ta !== tb) return tb - ta;
-        return String(b.id).localeCompare(String(a.id));
-      });
+      for (const item of (Array.isArray(localArr) ? localArr : [])) {
+        if (!item || !item.id) continue;
+        const id = String(item.id);
+        if (!map.has(id)) {
+          map.set(id, item);
+        } else if (resolver) {
+          map.set(id, resolver(item, map.get(id)));
+        } else {
+          const r = map.get(id);
+          const lt = Number(item.updatedAt || item.createdAtMs || 0);
+          const rt = Number(r.updatedAt || r.createdAtMs || 0);
+          map.set(id, lt >= rt ? item : r);
+        }
+      }
+      const list = Array.from(map.values()).sort((a, b) => Number(b.createdAtMs || b.updatedAt || 0) - Number(a.createdAtMs || a.updatedAt || 0));
+      return list.slice(0, maxLen);
     }
 
-    function mergeRemoteAndLocal(localState, remotePayload, stockDeltas = {}) {
-      const remote = normalizeState(remotePayload);
-      const local = normalizeState(localState);
+    function mergeRemoteState(localSt, remoteRaw) {
+      const remote = normalizeState(remoteRaw);
+      const keepUrl = cleanSupabaseUrl(localSt.config.supabaseUrl || remote.config.supabaseUrl);
+      const keepKey = String(localSt.config.supabaseAnonKey || '').trim();
 
-      const deletedProducts = {};
-      for (const [id] of Object.entries({ ...remote.deletedProducts, ...local.deletedProducts })) {
-        deletedProducts[id] = Math.max(Number(remote.deletedProducts[id] || 0), Number(local.deletedProducts[id] || 0));
+      const useRemoteCfg = Number(remote.configUpdatedAt || 0) >= Number(localSt.configUpdatedAt || 0);
+      const mergedCfg = useRemoteCfg ? { ...localSt.config, ...remote.config } : { ...remote.config, ...localSt.config };
+      mergedCfg.supabaseUrl = keepUrl;
+      mergedCfg.supabaseAnonKey = keepKey;
+
+      // Token privado fusionado de forma independiente por adminCodeUpdatedAt
+      const rTokTs = Number(remote.config.adminCodeUpdatedAt || 0);
+      const lTokTs = Number(localSt.config.adminCodeUpdatedAt || 0);
+      const tokSrc = rTokTs >= lTokTs ? remote.config : localSt.config;
+      mergedCfg.adminCode = '';
+      mergedCfg.adminCodeHash = String(tokSrc.adminCodeHash || '');
+      mergedCfg.adminCodeSalt = String(tokSrc.adminCodeSalt || '');
+      mergedCfg.adminCodeUpdatedAt = Number(tokSrc.adminCodeUpdatedAt || 0);
+      mergedCfg.legacyAdminTokenBlocked = Boolean(tokSrc.legacyAdminTokenBlocked);
+
+      // Tombstones de productos
+      const delProds = { ...(localSt.deletedProducts || {}) };
+      for (const [id, ts] of Object.entries(remote.deletedProducts || {})) {
+        delProds[id] = Math.max(Number(delProds[id] || 0), Number(ts || 1));
       }
-      const isDeleted = (prod) => {
-        const delTs = Number(deletedProducts[prod.id] || 0);
-        return delTs > 0 && delTs >= Number(prod.updatedAt || 0);
-      };
-
       const prodMap = new Map();
-      for (const rp of remote.products) if (!isDeleted(rp)) prodMap.set(rp.id, deepClone(rp));
-      for (const lp of local.products) {
-        if (isDeleted(lp)) continue;
+      for (const p of remote.products) prodMap.set(p.id, deepClone(p));
+      for (const lp of localSt.products) {
         if (!prodMap.has(lp.id)) {
           prodMap.set(lp.id, deepClone(lp));
         } else {
           const rp = prodMap.get(lp.id);
-          const lTime = Number(lp.updatedAt || 0);
-          const rTime = Number(rp.updatedAt || 0);
-          const chosen = lTime >= rTime ? deepClone(lp) : deepClone(rp);
-          const delta = Number(stockDeltas[lp.id] || 0);
-          chosen.stock = Math.max(0, Number(rp.stock || 0) + delta);
-          chosen.updatedAt = Math.max(lTime, rTime);
-          prodMap.set(lp.id, chosen);
+          prodMap.set(lp.id, Number(lp.updatedAt || 0) > Number(rp.updatedAt || 0) ? deepClone(lp) : rp);
         }
       }
-
-      const deletedUsers = {};
-      for (const [k] of Object.entries({ ...remote.deletedUsers, ...local.deletedUsers })) {
-        deletedUsers[k] = Math.max(Number(remote.deletedUsers[k] || 0), Number(local.deletedUsers[k] || 0));
+      const mergedProducts = [];
+      for (const p of prodMap.values()) {
+        const delTs = Number(delProds[p.id] || 0);
+        if (delTs >= Number(p.updatedAt || 0)) continue;
+        // Reaplicar deltas locales pendientes sobre el stock remoto para no perder ventas simultáneas
+        const rp = remote.products.find(x => x.id === p.id);
+        const pendingDelta = Number(syncMeta.pendingStockDeltas[p.id] || 0);
+        if (rp && pendingDelta !== 0 && p === rp) {
+          p.stock = Math.max(0, Number(rp.stock || 0) + pendingDelta);
+        } else if (rp && pendingDelta !== 0) {
+          const remoteBase = Number(rp.stock || 0);
+          p.stock = Math.max(0, remoteBase + pendingDelta);
+        }
+        mergedProducts.push(p);
       }
-      const userMap = new Map();
-      for (const u of [...remote.users, ...local.users]) {
-        if (!u?.username) continue;
-        const key = u.username.toLowerCase();
-        const delTs = Number(deletedUsers[key] || 0);
-        if (delTs > 0 && delTs >= Number(u.updatedAt || 0)) continue;
-        const prev = userMap.get(key);
-        if (!prev || Number(u.updatedAt || 0) >= Number(prev.updatedAt || 0)) {
-          userMap.set(key, deepClone(u));
+
+      // Usuarios + tombstones
+      const delUsers = { ...(localSt.deletedUsers || {}) };
+      for (const [k, ts] of Object.entries(remote.deletedUsers || {})) {
+        delUsers[k] = Math.max(Number(delUsers[k] || 0), Number(ts || 1));
+      }
+      const usrMap = new Map();
+      for (const u of remote.users) usrMap.set(u.username.toLowerCase(), deepClone(u));
+      for (const lu of localSt.users) {
+        const k = lu.username.toLowerCase();
+        if (!usrMap.has(k)) usrMap.set(k, deepClone(lu));
+        else {
+          const ru = usrMap.get(k);
+          usrMap.set(k, Number(lu.updatedAt || 0) > Number(ru.updatedAt || 0) ? deepClone(lu) : ru);
         }
       }
+      const mergedUsers = [];
+      for (const [k, u] of usrMap.entries()) {
+        if (Number(delUsers[k] || 0) >= Number(u.updatedAt || 0)) continue;
+        mergedUsers.push(u);
+      }
 
-      const requests = unionById(local.requests, remote.requests, (rItem, lItem) => {
-        const rank = s => s === 'preparado' ? 3 : (s === 'cancelado' ? 2 : 1);
-        const rRank = rank(rItem.status);
-        const lRank = rank(lItem.status);
-        if (rRank !== lRank) return rRank > lRank ? deepClone(rItem) : deepClone(lItem);
-        return Number(lItem.updatedAt || 0) >= Number(rItem.updatedAt || 0) ? deepClone(lItem) : deepClone(rItem);
+      const mergedSales = mergeById(localSt.sales, remote.sales, 2000, (l, r) => {
+        if (l.voided && !r.voided) return l;
+        if (r.voided && !l.voided) return r;
+        return Number(l.updatedAt || l.createdAtMs || 0) >= Number(r.updatedAt || r.createdAtMs || 0) ? l : r;
+      });
+      const mergedCash = mergeById(localSt.cashMovements, remote.cashMovements, 2000);
+      const mergedStockMov = mergeById(localSt.stockMovements, remote.stockMovements, 500);
+      const statusRank = { pendiente: 1, preparado: 2, cancelado: 2 };
+      const mergedRequests = mergeById(localSt.requests, remote.requests, 500, (l, r) => {
+        const lt = Number(l.updatedAt || l.createdAtMs || 0);
+        const rt = Number(r.updatedAt || r.createdAtMs || 0);
+        if (lt !== rt) return lt > rt ? l : r;
+        return (statusRank[l.status] || 0) >= (statusRank[r.status] || 0) ? l : r;
+      });
+      const recRank = { pendiente: 1, enviado: 2, resuelto: 3, descartado: 3 };
+      const mergedRecovery = mergeById(localSt.recoveryRequests, remote.recoveryRequests, 200, (l, r) => {
+        const lt = Number(l.updatedAt || l.createdAtMs || 0);
+        const rt = Number(r.updatedAt || r.createdAtMs || 0);
+        if (lt !== rt) return lt > rt ? l : r;
+        return (recRank[l.status] || 0) >= (recRank[r.status] || 0) ? l : r;
       });
 
-      const sales = unionById(local.sales, remote.sales, (rItem, lItem) => {
-        if (rItem.voided || lItem.voided) return { ...(rItem.voided ? rItem : lItem), voided: true };
-        return Number(lItem.createdAtMs || 0) >= Number(rItem.createdAtMs || 0) ? deepClone(lItem) : deepClone(rItem);
-      });
-
-      const useLocalCfg = Number(local.configUpdatedAt || 0) > Number(remote.configUpdatedAt || 0);
-      const mergedCfg = useLocalCfg ? { ...remote.config, ...local.config } : { ...local.config, ...remote.config };
-
-      // El token privado de Admin se fusiona por su propio timestamp para evitar rollbacks
-      const useLocalTok = Number(local.config.adminCodeUpdatedAt || 0) >= Number(remote.config.adminCodeUpdatedAt || 0);
-      const tokSrc = useLocalTok ? local.config : remote.config;
-      mergedCfg.adminCode = '';
-      mergedCfg.adminCodeHash = tokSrc.adminCodeHash || '';
-      mergedCfg.adminCodeSalt = tokSrc.adminCodeSalt || '';
-      mergedCfg.adminCodeUpdatedAt = Number(tokSrc.adminCodeUpdatedAt || 0);
-      mergedCfg.legacyAdminTokenBlocked = Boolean(tokSrc.legacyAdminTokenBlocked && !tokSrc.adminCodeHash);
-
-      mergedCfg.supabaseUrl = cleanSupabaseUrl(local.config.supabaseUrl || remote.config.supabaseUrl);
-      mergedCfg.supabaseAnonKey = String(local.config.supabaseAnonKey || '').trim();
-
-      return {
-        ...remote,
-        catalogInitialized: true,
-        configUpdatedAt: Math.max(Number(local.configUpdatedAt || 0), Number(remote.configUpdatedAt || 0)),
-        deletedProducts,
-        deletedProductIds: Object.keys(deletedProducts).slice(-400),
-        deletedUsers,
+      return normalizeState({
+        ...localSt,
+        configUpdatedAt: Math.max(Number(localSt.configUpdatedAt || 0), Number(remote.configUpdatedAt || 0)),
         config: mergedCfg,
-        users: Array.from(userMap.values()),
-        products: Array.from(prodMap.values()),
-        sales,
-        cashMovements: unionById(local.cashMovements, remote.cashMovements),
-        stockMovements: unionById(local.stockMovements, remote.stockMovements).slice(0, 500),
-        requests,
-        updatedAt: Math.max(Number(local.updatedAt || 0), Number(remote.updatedAt || 0), Date.now())
-      };
+        users: mergedUsers,
+        deletedUsers: delUsers,
+        deletedProducts: delProds,
+        products: mergedProducts,
+        sales: mergedSales,
+        cashMovements: mergedCash,
+        stockMovements: mergedStockMov,
+        requests: mergedRequests,
+        recoveryRequests: mergedRecovery,
+        updatedAt: Math.max(Number(localSt.updatedAt || 0), Number(remote.updatedAt || 0))
+      });
     }
 
-    // Nunca subir ni API key ni token de Admin en texto plano a la nube
-    function prepareRemotePayload(st) {
-      const copy = deepClone(st);
-      if (copy.config) {
-        copy.config.supabaseAnonKey = '';
-        copy.config.adminCode = '';
-      }
-      return copy;
-    }
+    function updateSyncBadge(mode = null) {
+      if (mode) lastSyncBadgeMode = mode;
+      const badge = document.getElementById('hdrSyncBadge');
+      const statusEl = document.getElementById('cfgSyncStatus');
+      let effMode = lastSyncBadgeMode;
 
-    function applyPulledState(rawPayload, remoteIso, opts = {}) {
-      const prevReqStatuses = snapshotRequestStatuses(state.requests);
-      const localUrl = cleanSupabaseUrl(state.config.supabaseUrl);
-      const localKey = String(state.config.supabaseAnonKey || '').trim();
-      const nextState = normalizeState(rawPayload);
-      if (localUrl) nextState.config.supabaseUrl = localUrl;
-      nextState.config.supabaseAnonKey = localKey;
-      state = nextState;
-      syncMeta.lastRemoteIso = String(remoteIso || '');
-      syncMeta.lastOkAt = new Date().toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-      if (opts.replaceAll) {
-        syncMeta.syncDirty = false;
-        syncMeta.pendingStockDeltas = {};
+      if (!hasSupabase()) {
+        effMode = 'local';
+      } else if (!navigator.onLine) {
+        effMode = syncMeta.syncDirty ? 'offline_dirty' : 'offline';
+      } else if (!mode) {
+        if (isSyncing) effMode = 'syncing';
+        else if (syncMeta.syncDirty) effMode = 'dirty';
+        else if (lastSyncErrorMsg) effMode = 'error';
+        else if (syncMeta.lastOkAt) effMode = 'ok';
+        else effMode = 'ready';
       }
-      saveSyncMeta();
-      saveState({ skipCloudPush: true });
-      refreshCurrentViewSoft(prevReqStatuses);
+
+      if (badge) {
+        badge.className = 'pill';
+        if (effMode === 'local') { badge.textContent = 'Local'; }
+        else if (effMode === 'ok') { badge.textContent = syncMeta.autoSyncEnabled ? 'Auto-Sync OK' : 'Nube OK'; badge.classList.add('pill-ok'); }
+        else if (effMode === 'syncing') { badge.textContent = 'Sincronizando…'; badge.classList.add('pill-info'); }
+        else if (effMode === 'dirty') { badge.textContent = 'Pendiente sync'; badge.classList.add('pill-warn'); }
+        else if (effMode === 'offline' || effMode === 'offline_dirty') { badge.textContent = 'Offline'; badge.classList.add('pill-warn'); }
+        else if (effMode === 'error') { badge.textContent = 'Error nube'; badge.classList.add('pill-err'); }
+        else { badge.textContent = 'Conectado'; badge.classList.add('pill-info'); }
+      }
+      if (statusEl) {
+        if (lastSyncErrorMsg) statusEl.textContent = `⚠️ ${lastSyncErrorMsg}`;
+        else if (syncMeta.lastOkAt) statusEl.textContent = `Última sync: ${syncMeta.lastOkAt}`;
+        else if (hasSupabase()) statusEl.textContent = 'Listo para sincronizar.';
+        else statusEl.textContent = 'Modo local (sin API Key cargada).';
+      }
     }
 
     function scheduleAutoPush() {
-      if (!hasSupabase() || !syncMeta.autoSyncEnabled) return;
-      clearTimeout(autoPushTimer);
-      autoPushTimer = setTimeout(() => runAutoSyncCycle({ forcePush: true }), AUTO_SYNC_DEBOUNCE_MS);
+      if (autoPushTimer) clearTimeout(autoPushTimer);
+      autoPushTimer = setTimeout(() => {
+        autoPushTimer = null;
+        if (hasSupabase() && syncMeta.autoSyncEnabled && navigator.onLine) {
+          runAutoSyncCycle();
+        }
+      }, AUTO_SYNC_DEBOUNCE_MS);
     }
+
     function scheduleNextPoll() {
-      clearTimeout(autoPollTimer);
+      if (autoPollTimer) clearTimeout(autoPollTimer);
       const delay = document.hidden ? AUTO_SYNC_HIDDEN_MS : AUTO_SYNC_INTERVAL_MS;
       autoPollTimer = setTimeout(async () => {
-        if (hasSupabase() && syncMeta.autoSyncEnabled) await runAutoSyncCycle();
+        if (hasSupabase() && syncMeta.autoSyncEnabled && navigator.onLine && !isSyncing) {
+          await runAutoSyncCycle();
+        }
         scheduleNextPoll();
       }, delay);
     }
+
     function startAutoSync() {
-      if (!hasSupabase()) { updateSyncBadge('local'); scheduleNextPoll(); return; }
-      if (!syncMeta.autoSyncEnabled) { updateSyncBadge('paused'); scheduleNextPoll(); return; }
-      updateSyncBadge(syncMeta.syncDirty ? 'dirty' : 'ok');
       scheduleNextPoll();
     }
-    function toggleAutoSyncSetting(enabled) {
-      syncMeta.autoSyncEnabled = Boolean(enabled);
-      saveSyncMeta();
-      if (syncMeta.autoSyncEnabled) {
-        toast('Auto-Sync activado', 'ok');
-        startAutoSync();
-        if (hasSupabase()) runAutoSyncCycle();
+
+    function notifySellerPreparedDelta(prevReqs, nextReqs) {
+      if (!currentUser) return;
+      const eff = (currentUser.role === 'admin' && adminImpersonatingSeller) ? 'vendedor' : currentUser.role;
+      if (eff !== 'vendedor') return;
+      const prevMap = new Map((prevReqs || []).map(r => [r.id, r.status]));
+      for (const r of (nextReqs || [])) {
+        if (r.seller === currentUser.username && prevMap.get(r.id) === 'pendiente' && r.status === 'preparado') {
+          playBeep(1180, 0.14);
+          toast(`✅ Pedido preparado: ${r.name} × ${r.qty}`, 'ok');
+        }
+      }
+    }
+
+    function reconcileActiveUserAfterSync() {
+      if (!currentUser) return;
+      const live = state.users.find(u => u.username.toLowerCase() === currentUser.username.toLowerCase());
+      if (!live) {
+        toast('Tu cuenta fue eliminada por un Administrador.', 'err');
+        logout();
+        return;
+      }
+      const roleChanged = live.role !== currentUser.role;
+      currentUser = deepClone(live);
+      if (roleChanged) {
+        adminImpersonatingSeller = false;
+        renderApp();
+      }
+    }
+
+    function refreshActiveViewAfterSync() {
+      if (!currentUser) {
+        renderAuthState();
+        return;
+      }
+      renderHeader();
+      const eff = (currentUser.role === 'admin' && adminImpersonatingSeller) ? 'vendedor' : currentUser.role;
+      if (eff === 'vendedor') {
+        renderSellerCatalog();
+        renderCart();
+        renderSellerRequests();
+      } else if (eff === 'deposito') {
+        renderWarehouse();
+      } else if (eff === 'admin') {
+        renderAdminRecoveryRequests();
+        if (activeAdminTab === 'summary') renderAdmin();
+        else if (activeAdminTab === 'products') renderAdminProducts();
+        else if (activeAdminTab === 'cash') renderCash();
+        else if (activeAdminTab === 'config') { renderSecurityStatus(); renderUsersTable(); renderDiagnostics(); }
+      }
+    }
+
+    async function pushMergedToSupabase() {
+      const seqAtStart = localMutationSeq;
+      const nowIso = new Date().toISOString();
+      const res = await supabaseFetch('embalando_state?on_conflict=id', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Prefer: 'resolution=merge-duplicates,return=representation'
+        },
+        body: JSON.stringify([{
+          id: 'default',
+          payload: prepareRemotePayload(state),
+          updated_at: nowIso
+        }])
+      });
+      if (!res.ok) {
+        lastSyncErrorMsg = res.errorText;
+        updateSyncBadge('error');
+        return false;
+      }
+      const row = Array.isArray(res.data) && res.data[0] ? res.data[0] : null;
+      syncMeta.lastRemoteIso = row?.updated_at || nowIso;
+      syncMeta.lastOkAt = new Date().toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      lastSyncErrorMsg = '';
+      if (localMutationSeq === seqAtStart) {
+        syncMeta.syncDirty = false;
+        syncMeta.pendingStockDeltas = {};
       } else {
-        clearTimeout(autoPushTimer);
-        updateSyncBadge('paused');
-        toast('Auto-Sync pausado', 'warn');
+        queuedPush = true;
       }
+      saveSyncMeta();
+      updateSyncBadge(syncMeta.syncDirty ? 'dirty' : 'ok');
+      return true;
     }
 
-    function explainHttpError(status) {
-      if (status === 401) return 'HTTP 401: clave inválida o expirada (verificá API Keys en Supabase)';
-      if (status === 403) return 'HTTP 403: sin permisos RLS en tabla embalando_state';
-      if (status === 404) return 'HTTP 404: falta tabla embalando_state o URL incorrecta';
-      return `HTTP ${status}`;
-    }
-
-    async function runAutoSyncCycle({ manual = false, forcePullOnly = false, forcePush = false } = {}) {
-      if (!hasSupabase()) {
-        updateSyncBadge('local');
-        if (manual) toast('Cargá URL y clave pública de Supabase', 'warn');
-        return { ok: false, reason: 'no_creds' };
-      }
+    async function runAutoSyncCycle(forceFull = false) {
+      if (!hasSupabase() || isSyncing) return;
       if (!navigator.onLine) {
         updateSyncBadge(syncMeta.syncDirty ? 'offline_dirty' : 'offline');
-        if (manual) toast('Sin conexión a internet', 'warn');
-        return { ok: false, reason: 'offline' };
-      }
-      if (!manual && !forcePullOnly && !forcePush && !syncMeta.autoSyncEnabled) {
-        updateSyncBadge('paused');
-        return { ok: false, reason: 'paused' };
-      }
-      if (isSyncing) {
-        if (syncMeta.syncDirty || forcePush) queuedPush = true;
-        return { ok: false, reason: 'busy' };
+        return;
       }
       isSyncing = true;
-      const baseUrl = cleanSupabaseUrl(state.config.supabaseUrl);
-      const key = String(state.config.supabaseAnonKey).trim();
-      const headers = buildSupabaseHeaders(key);
-      if (manual || forcePullOnly || syncMeta.syncDirty || forcePush) updateSyncBadge('syncing');
-
+      if (forceFull || syncMeta.syncDirty) updateSyncBadge('syncing');
       try {
-        const metaRes = await fetchWithTimeout(`${baseUrl}/rest/v1/embalando_state?id=eq.default&select=updated_at`, { headers });
-        if (!metaRes.ok) throw new Error(explainHttpError(metaRes.status));
-        const metaRows = await metaRes.json();
-        const remoteExists = Array.isArray(metaRows) && metaRows.length > 0;
-        const remoteIso = remoteExists ? String(metaRows[0].updated_at || '') : '';
+        const metaRes = await supabaseFetch('embalando_state?id=eq.default&select=updated_at');
+        if (!metaRes.ok) {
+          lastSyncErrorMsg = metaRes.errorText;
+          updateSyncBadge('error');
+          return;
+        }
+        const remoteMeta = Array.isArray(metaRes.data) && metaRes.data[0] ? metaRes.data[0] : null;
+        const remoteIso = remoteMeta?.updated_at || '';
 
-        if (forcePullOnly) {
-          if (!remoteExists) {
-            updateSyncBadge('ok');
-            toast('Conexión OK. La nube todavía está vacía.', 'warn');
-            return { ok: true, empty: true };
-          }
-          const pullRes = await fetchWithTimeout(`${baseUrl}/rest/v1/embalando_state?id=eq.default&select=payload,updated_at`, { headers });
-          if (!pullRes.ok) throw new Error(explainHttpError(pullRes.status));
-          const rows = await pullRes.json();
-          if (rows?.[0]?.payload) {
-            applyPulledState(rows[0].payload, String(rows[0].updated_at || remoteIso), { replaceAll: true });
-            updateSyncBadge('ok');
-            toast('Descargado desde Supabase', 'ok');
-            return { ok: true, pulled: true };
-          }
-          return { ok: true, empty: true };
+        if (!remoteIso) {
+          if (syncMeta.syncDirty || forceFull) await pushMergedToSupabase();
+          else updateSyncBadge('ok');
+          return;
         }
 
-        if (syncMeta.syncDirty || forcePush || !remoteExists) {
-          const seqAtStart = localMutationSeq;
-          const deltasSnapshot = { ...syncMeta.pendingStockDeltas };
-          let payloadToPush = normalizeState(state);
-          let mergedWithRemote = false;
-
-          if (remoteExists && remoteIso && remoteIso !== syncMeta.lastRemoteIso) {
-            const pullRes = await fetchWithTimeout(`${baseUrl}/rest/v1/embalando_state?id=eq.default&select=payload,updated_at`, { headers });
-            if (!pullRes.ok) throw new Error(explainHttpError(pullRes.status));
-            const rows = await pullRes.json();
-            if (rows?.[0]?.payload) {
-              const remoteNorm = normalizeState(rows[0].payload);
-              if (payloadToPush.products.length === 0 && remoteNorm.products.length > 0 && Object.keys(payloadToPush.deletedProducts).length === 0) {
-                applyPulledState(rows[0].payload, String(rows[0].updated_at || remoteIso), { replaceAll: true });
-                updateSyncBadge('ok');
-                toast('Catálogo restaurado desde Supabase (evitando borrado accidental)', 'warn');
-                return { ok: true, pulled: true };
-              }
-              payloadToPush = mergeRemoteAndLocal(state, rows[0].payload, deltasSnapshot);
-              mergedWithRemote = true;
-            }
+        const remoteChanged = forceFull || (remoteIso !== syncMeta.lastRemoteIso);
+        if (remoteChanged) {
+          const rowRes = await supabaseFetch('embalando_state?id=eq.default&select=payload,updated_at');
+          if (!rowRes.ok) {
+            lastSyncErrorMsg = rowRes.errorText;
+            updateSyncBadge('error');
+            return;
           }
-
-          payloadToPush.updatedAt = Math.max(Number(payloadToPush.updatedAt || 0), Date.now());
-          const sentIso = new Date().toISOString();
-          const postRes = await fetchWithTimeout(`${baseUrl}/rest/v1/embalando_state?on_conflict=id&select=updated_at`, {
-            method: 'POST',
-            headers: buildSupabaseHeaders(key, {
-              'Content-Type': 'application/json',
-              'Prefer': 'resolution=merge-duplicates,return=representation'
-            }),
-            body: JSON.stringify([{ id: 'default', payload: prepareRemotePayload(payloadToPush), updated_at: sentIso }])
-          });
-          if (!postRes.ok) throw new Error(explainHttpError(postRes.status));
-          let returnedIso = sentIso;
-          try {
-            const postRows = await postRes.json();
-            if (Array.isArray(postRows) && postRows[0]?.updated_at) returnedIso = String(postRows[0].updated_at);
-          } catch {}
-
-          for (const [pid, deltaVal] of Object.entries(deltasSnapshot)) {
-            const rem = Number(syncMeta.pendingStockDeltas[pid] || 0) - Number(deltaVal || 0);
-            if (rem === 0) delete syncMeta.pendingStockDeltas[pid];
-            else syncMeta.pendingStockDeltas[pid] = rem;
-          }
-          syncMeta.lastRemoteIso = returnedIso;
-          syncMeta.lastOkAt = new Date().toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-
-          if (localMutationSeq === seqAtStart) {
-            const prevReqStatuses = snapshotRequestStatuses(state.requests);
-            payloadToPush.config.supabaseAnonKey = key;
-            payloadToPush.config.supabaseUrl = baseUrl;
-            state = payloadToPush;
-            syncMeta.syncDirty = false;
-            saveSyncMeta();
+          const remoteRow = Array.isArray(rowRes.data) && rowRes.data[0] ? rowRes.data[0] : null;
+          if (remoteRow && remoteRow.payload && typeof remoteRow.payload === 'object') {
+            const prevReqs = deepClone(state.requests || []);
+            state = mergeRemoteState(state, remoteRow.payload);
             saveState({ skipCloudPush: true });
-            if (mergedWithRemote) refreshCurrentViewSoft(prevReqStatuses);
-          } else {
+            syncMeta.lastRemoteIso = remoteRow.updated_at || remoteIso;
+            syncMeta.lastOkAt = new Date().toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
             saveSyncMeta();
-            queuedPush = true;
+            lastSyncErrorMsg = '';
+            reconcileActiveUserAfterSync();
+            notifySellerPreparedDelta(prevReqs, state.requests);
+            refreshActiveViewAfterSync();
           }
+        }
+
+        if (syncMeta.syncDirty) {
+          await pushMergedToSupabase();
+        } else {
+          lastSyncErrorMsg = '';
           updateSyncBadge('ok');
-          if (manual) toast('Sincronizado con Supabase', 'ok');
-          return { ok: true, pushed: true };
         }
-
-        if (remoteExists && remoteIso && remoteIso !== syncMeta.lastRemoteIso) {
-          const pullRes = await fetchWithTimeout(`${baseUrl}/rest/v1/embalando_state?id=eq.default&select=payload,updated_at`, { headers });
-          if (!pullRes.ok) throw new Error(explainHttpError(pullRes.status));
-          const rows = await pullRes.json();
-          if (syncMeta.syncDirty) { queuedPush = true; return { ok: true }; }
-          if (rows?.[0]?.payload) {
-            applyPulledState(rows[0].payload, String(rows[0].updated_at || remoteIso));
-            updateSyncBadge('ok');
-            if (manual) toast('Actualizado desde Supabase', 'ok');
-            return { ok: true, pulled: true };
-          }
-        }
-
-        syncMeta.lastOkAt = new Date().toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-        saveSyncMeta();
-        updateSyncBadge('ok');
-        if (manual) toast('Ya está al día con Supabase', 'ok');
-        return { ok: true };
-      } catch (err) {
-        const msg = err?.name === 'AbortError' ? 'Tiempo agotado (12s)' : (err?.message || String(err));
-        updateSyncBadge('error', msg);
-        if (manual) toast(`Error nube: ${msg}`, 'err');
-        return { ok: false, error: msg };
       } finally {
         isSyncing = false;
         if (queuedPush) {
           queuedPush = false;
-          clearTimeout(autoPushTimer);
-          autoPushTimer = setTimeout(() => runAutoSyncCycle({ forcePush: true }), 180);
+          scheduleAutoPush();
         }
       }
     }
 
-    async function saveAndSyncSupabase() {
-      const cleanUrl = cleanSupabaseUrl(document.getElementById('cfgSupaUrl').value);
-      const cleanKey = document.getElementById('cfgSupaKey').value.trim();
-      document.getElementById('cfgSupaUrl').value = cleanUrl;
-      document.getElementById('cfgSupaKey').value = cleanKey;
-      updateKeyTypeBadge();
+    async function syncCloudNow() {
+      if (!hasSupabase()) {
+        if (!currentUser) {
+          openCloudSetupModal();
+        } else if (currentUser.role === 'admin') {
+          switchAdminTab('config');
+          toast('Cargá tu API Key de Supabase en Configuración.', 'warn');
+        } else {
+          toast('La sincronización en la nube no está configurada.', 'warn');
+        }
+        return;
+      }
+      if (isSyncing) return toast('Sincronización en curso...', 'info');
+      await runAutoSyncCycle(true);
+      if (lastSyncErrorMsg) toast(lastSyncErrorMsg, 'err');
+      else toast('Sincronizado con la nube', 'ok');
+    }
 
-      if (detectSupabaseKeyType(cleanKey) === 'secret') {
-        return toast('No uses la clave SECRET / service_role en el navegador. Usá la publishable o anon.', 'err');
-      }
-      if (!cleanUrl || !cleanKey) {
-        updateSyncBadge('local');
-        return toast('Pegá la Project URL y la clave pública de Supabase', 'warn');
-      }
-      const changedCreds = cleanUrl !== state.config.supabaseUrl || cleanKey !== state.config.supabaseAnonKey;
-      state.config.supabaseUrl = cleanUrl;
-      state.config.supabaseAnonKey = cleanKey;
-      state.configUpdatedAt = Date.now();
-      if (changedCreds) syncMeta.lastRemoteIso = '';
+    function toggleAutoSyncSetting(enabled) {
+      syncMeta.autoSyncEnabled = Boolean(enabled);
       saveSyncMeta();
-      saveState({ skipCloudPush: true });
-
-      const isFreshDevice = !syncMeta.syncDirty && state.sales.length === 0 && state.requests.length === 0 && state.cashMovements.length === 0;
-      await runAutoSyncCycle({ manual: true, forcePush: !isFreshDevice });
-      startAutoSync();
+      updateSyncBadge();
+      if (syncMeta.autoSyncEnabled && hasSupabase()) runAutoSyncCycle();
+      toast(syncMeta.autoSyncEnabled ? 'Auto-Sync activado' : 'Auto-Sync en modo manual', 'ok');
     }
 
     async function testSupabaseConnection() {
       const url = cleanSupabaseUrl(document.getElementById('cfgSupaUrl').value);
       const key = document.getElementById('cfgSupaKey').value.trim();
-      if (!url || !key) return toast('Completá URL y API Key primero', 'warn');
-      if (detectSupabaseKeyType(key) === 'secret') return toast('Clave SECRET bloqueada en navegador', 'err');
-      const t0 = performance.now();
-      try {
-        const res = await fetchWithTimeout(`${url}/rest/v1/embalando_state?id=eq.default&select=id,updated_at`, {
-          headers: buildSupabaseHeaders(key)
-        }, 8000);
-        const ms = Math.round(performance.now() - t0);
-        if (!res.ok) return toast(`Falló (${ms} ms): ${explainHttpError(res.status)}`, 'err');
-        const rows = await res.json();
-        toast(`Conexión OK (${ms} ms) · ${rows.length ? 'Fila existente' : 'Tabla vacía lista'}`, 'ok');
-      } catch (e) {
-        toast(`Sin respuesta: ${e.message || e}`, 'err');
+      if (!url || !key) return toast('Completá URL y API Key pública', 'warn');
+      if (detectSupabaseKeyType(key) === 'secret') return toast('Nunca uses clave secret / service_role', 'err');
+      const res = await supabaseFetch('embalando_state?id=eq.default&select=updated_at', {}, url, key);
+      if (!res.ok) {
+        lastSyncErrorMsg = res.errorText;
+        updateSyncBadge('error');
+        return toast(res.errorText, 'err');
+      }
+      const rows = Array.isArray(res.data) ? res.data.length : 0;
+      lastSyncErrorMsg = '';
+      toast(`Conexión OK (${rows ? 'fila encontrada' : 'tabla lista y vacía'})`, 'ok');
+      updateSyncBadge('ready');
+    }
+
+    async function saveAndSyncSupabase() {
+      const url = cleanSupabaseUrl(document.getElementById('cfgSupaUrl').value);
+      const key = document.getElementById('cfgSupaKey').value.trim();
+      if (!url || !key) return toast('Ingresá Supabase URL y API Key pública', 'warn');
+      if (detectSupabaseKeyType(key) === 'secret') return toast('No se permite usar clave secret / service_role', 'err');
+
+      document.getElementById('cfgSupaUrl').value = url;
+      state.config.supabaseUrl = url;
+      state.config.supabaseAnonKey = key;
+      updateKeyTypeBadge();
+      syncMeta.syncDirty = true;
+      saveSyncMeta();
+      saveState({ skipCloudPush: true });
+      await runAutoSyncCycle(true);
+      if (lastSyncErrorMsg) toast(lastSyncErrorMsg, 'err');
+      else toast('Supabase conectado y sincronizado', 'ok');
+    }
+
+    async function pullFromSupabase(skipConfirm = false) {
+      const url = cleanSupabaseUrl(document.getElementById('cfgSupaUrl')?.value || state.config.supabaseUrl);
+      const key = String(document.getElementById('cfgSupaKey')?.value || state.config.supabaseAnonKey).trim();
+      if (!url || !key) return toast('Completá URL y API Key pública', 'warn');
+      const doPull = async () => {
+        updateSyncBadge('syncing');
+        const res = await supabaseFetch('embalando_state?id=eq.default&select=payload,updated_at', {}, url, key);
+        if (!res.ok) {
+          lastSyncErrorMsg = res.errorText;
+          updateSyncBadge('error');
+          return toast(res.errorText, 'err');
+        }
+        const row = Array.isArray(res.data) && res.data[0] ? res.data[0] : null;
+        if (!row || !row.payload) {
+          toast('La tabla embalando_state no tiene datos todavía. Usá "Guardar y Sincronizar".', 'warn');
+          updateSyncBadge('ready');
+          return;
+        }
+        state = normalizeState(row.payload);
+        state.config.supabaseUrl = url;
+        state.config.supabaseAnonKey = key;
+        syncMeta.lastRemoteIso = row.updated_at || '';
+        syncMeta.syncDirty = false;
+        syncMeta.pendingStockDeltas = {};
+        syncMeta.lastOkAt = new Date().toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        lastSyncErrorMsg = '';
+        saveSyncMeta();
+        saveState({ skipCloudPush: true });
+        reconcileActiveUserAfterSync();
+        renderApp();
+        toast('Datos descargados desde Supabase', 'ok');
+      };
+
+      if (!skipConfirm && syncMeta.syncDirty) {
+        showConfirm({
+          title: 'Reemplazar con datos de la nube',
+          message: 'Tenés cambios locales sin subir. Al descargar se reemplazarán por la copia exacta de Supabase.',
+          confirmText: 'Descargar y reemplazar',
+          danger: true,
+          onConfirm: doPull
+        });
+      } else {
+        await doPull();
       }
     }
 
     function openCloudSetupModal() {
-      document.getElementById('authSupaUrl').value = cleanSupabaseUrl(state.config.supabaseUrl || 'https://xgfrajxhgbeksmnczuab.supabase.co');
+      const errEl = document.getElementById('authCloudErr');
+      if (errEl) { errEl.textContent = ''; errEl.classList.add('hidden'); }
+      document.getElementById('authSupaUrl').value = cleanSupabaseUrl(state.config.supabaseUrl || '');
       document.getElementById('authSupaKey').value = String(state.config.supabaseAnonKey || '').trim();
       openModal('modalCloudSetup');
     }
 
     async function connectCloudFromAuth(e) {
       e.preventDefault();
+      const errEl = document.getElementById('authCloudErr');
+      const showCloudErr = (m) => {
+        if (errEl) { errEl.textContent = `⚠️ ${m}`; errEl.classList.remove('hidden'); }
+        toast(m, 'err');
+      };
+      if (errEl) { errEl.textContent = ''; errEl.classList.add('hidden'); }
+
       const url = cleanSupabaseUrl(document.getElementById('authSupaUrl').value);
       const key = document.getElementById('authSupaKey').value.trim();
-      if (!url || !key) return toast('Completá URL y clave pública', 'warn');
-      if (detectSupabaseKeyType(key) === 'secret') return toast('Clave SECRET prohibida en navegador', 'err');
+      if (!url || !key) return showCloudErr('Completá la URL y la clave pública de Supabase.');
+      if (detectSupabaseKeyType(key) === 'secret') return showCloudErr('No uses claves secret ni service_role.');
 
-      state.config.supabaseUrl = url;
-      state.config.supabaseAnonKey = key;
-      syncMeta.lastRemoteIso = '';
-      saveSyncMeta();
-      saveState({ skipCloudPush: true });
-
-      const res = await runAutoSyncCycle({ manual: true, forcePullOnly: true });
-      if (res && res.ok) {
-        closeModal('modalCloudSetup');
-        startAutoSync();
-        renderApp();
+      const btn = document.getElementById('btnAuthCloudSubmit');
+      if (btn) btn.disabled = true;
+      try {
+        const res = await supabaseFetch('embalando_state?id=eq.default&select=payload,updated_at', {}, url, key);
+        if (!res.ok) {
+          lastSyncErrorMsg = res.errorText;
+          updateSyncBadge('error');
+          return showCloudErr(res.errorText);
+        }
+        const row = Array.isArray(res.data) && res.data[0] ? res.data[0] : null;
+        state.config.supabaseUrl = url;
+        state.config.supabaseAnonKey = key;
+        if (row && row.payload && typeof row.payload === 'object') {
+          state = normalizeState(row.payload);
+          state.config.supabaseUrl = url;
+          state.config.supabaseAnonKey = key;
+          syncMeta.lastRemoteIso = row.updated_at || '';
+          syncMeta.syncDirty = false;
+          syncMeta.pendingStockDeltas = {};
+          syncMeta.lastOkAt = new Date().toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+          lastSyncErrorMsg = '';
+          saveSyncMeta();
+          saveState({ skipCloudPush: true });
+          closeModal('modalCloudSetup');
+          renderApp();
+          toast('Conectado y datos descargados desde Supabase', 'ok');
+        } else {
+          syncMeta.syncDirty = false;
+          saveSyncMeta();
+          saveState({ skipCloudPush: true });
+          lastSyncErrorMsg = '';
+          updateSyncBadge('ready');
+          closeModal('modalCloudSetup');
+          renderApp();
+          toast('Conectado. Todavía no hay datos en la nube: creá el Administrador inicial.', 'info');
+        }
+      } finally {
+        if (btn) btn.disabled = false;
       }
     }
 
-    async function syncCloudNow() { await runAutoSyncCycle({ manual: true }); }
-    async function pullFromSupabase() { await runAutoSyncCycle({ manual: true, forcePullOnly: true }); }
-
     /* =========================================================================
-       SONIDO, VIBRACIÓN Y NOTIFICACIONES
-       ========================================================================= */
-    function toggleSound() {
-      soundEnabled = !soundEnabled;
-      document.getElementById('btnSound').textContent = soundEnabled ? '🔔 Sonido ON' : '🔕 Sonido OFF';
-      if (soundEnabled) unlockAudio();
-    }
-    function unlockAudio() {
-      try {
-        const AC = window.AudioContext || window.webkitAudioContext;
-        if (!AC) return null;
-        if (!sharedAudioCtx) sharedAudioCtx = new AC();
-        if (sharedAudioCtx.state === 'suspended') {
-          sharedAudioCtx.resume().then(() => { audioUnlocked = true; updateAudioBanner(); }).catch(() => {});
-        } else {
-          audioUnlocked = true;
-          updateAudioBanner();
-        }
-        return sharedAudioCtx;
-      } catch { return null; }
-    }
-    function enableWarehouseAudio() {
-      unlockAudio();
-      playPedidosYaSound();
-      toast('Audio de pedidos activado', 'ok');
-    }
-    function updateAudioBanner() {
-      const b = document.getElementById('audioUnlockBanner');
-      if (!b) return;
-      const isWh = currentUser && currentUser.role === 'deposito' && !adminImpersonatingSeller;
-      b.classList.toggle('hidden', !isWh || audioUnlocked || !soundEnabled);
-    }
-    function playPedidosYaSound() {
-      if (!soundEnabled) return;
-      try {
-        if (navigator.vibrate) navigator.vibrate([220, 100, 220, 100, 320]);
-        const ctx = unlockAudio();
-        if (!ctx) return;
-        const notes = [880, 1174.66, 880, 1318.51, 1567.98];
-        notes.forEach((freq, i) => {
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = 'triangle';
-          osc.frequency.value = freq;
-          const start = ctx.currentTime + i * 0.11;
-          gain.gain.setValueAtTime(0.2, start);
-          gain.gain.exponentialRampToValueAtTime(0.001, start + 0.19);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start(start);
-          osc.stop(start + 0.21);
-        });
-      } catch {}
-    }
-    function playBeep(freq = 1046, dur = 0.08) {
-      if (!soundEnabled) return;
-      try {
-        const ctx = unlockAudio();
-        if (!ctx) return;
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.value = freq;
-        gain.gain.setValueAtTime(0.12, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-        osc.stop(ctx.currentTime + dur + 0.02);
-      } catch {}
-    }
-    function flashPageTitle(msg) {
-      if (titleFlashTimer) return;
-      let toggle = false;
-      titleFlashTimer = setInterval(() => {
-        if (!document.hidden) {
-          clearInterval(titleFlashTimer);
-          titleFlashTimer = null;
-          document.title = BASE_TITLE;
-          return;
-        }
-        document.title = toggle ? BASE_TITLE : msg;
-        toggle = !toggle;
-      }, 900);
-    }
-    async function requestNotificationPermission() {
-      if (!('Notification' in window)) return toast('Este navegador no soporta notificaciones', 'warn');
-      try {
-        const p = await Notification.requestPermission();
-        toast(p === 'granted' ? 'Avisos del sistema activados' : 'Permiso no otorgado', p === 'granted' ? 'ok' : 'warn');
-      } catch { toast('No se pudo pedir permiso', 'warn'); }
-    }
-    function notifySystem(title, body) {
-      try {
-        if ('Notification' in window && Notification.permission === 'granted') {
-          new Notification(title, { body, tag: 'embalando-alert' });
-        }
-      } catch {}
-    }
-
-    /* =========================================================================
-       AUTENTICACIÓN, CONFIGURACIÓN INICIAL Y TOKEN PRIVADO DE ADMIN
+       AUTENTICACIÓN, ALTA INICIAL Y DIAGNÓSTICO DE ACCESO
        ========================================================================= */
     function showAuthError(msg) {
+      const text = `⚠️ ${msg}`;
       const el = document.getElementById('authErrorMsg');
+      const elBottom = document.getElementById('authErrorMsgBottom');
       if (el) {
-        el.textContent = `⚠️ ${msg}`;
+        el.textContent = text;
         el.classList.remove('hidden');
+        try { el.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch {}
+      }
+      if (elBottom) {
+        elBottom.textContent = text;
+        elBottom.classList.remove('hidden');
       }
       toast(msg, 'err');
       return false;
     }
 
     function clearAuthError() {
-      const el = document.getElementById('authErrorMsg');
-      if (el) {
-        el.textContent = '';
-        el.classList.add('hidden');
+      ['authErrorMsg', 'authErrorMsgBottom'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.textContent = '';
+          el.classList.add('hidden');
+        }
+      });
+    }
+
+    function openAuthDiagModal() {
+      const admins = state.users.filter(u => u.role === 'admin');
+      const usableAdmins = admins.filter(isUsableUser).length;
+      const brokenAdmins = admins.length - usableAdmins;
+      document.getElementById('authDiagSummary').textContent =
+        `Versión cargada: ${APP_VERSION} · Protocolo: ${location.protocol}\n` +
+        `Usuarios totales: ${state.users.length} · Admins: ${admins.length} (con clave válida: ${usableAdmins}${brokenAdmins > 0 ? `, SIN clave válida: ${brokenAdmins}` : ''})\n` +
+        `Token privado Admin: ${hasCustomAdminToken() ? 'Configurado (SHA-256)' : 'Sin configurar'}\n` +
+        `Supabase: ${hasSupabase() ? 'Credenciales cargadas' : 'Solo modo local'}\n` +
+        `Último error técnico: ${lastRuntimeError || 'Ninguno'}`;
+      document.getElementById('authResetSqlBox').value = RESET_USERS_SQL;
+      openModal('modalAuthDiag');
+    }
+
+    function copyResetUsersSql() {
+      copyTextSafe(RESET_USERS_SQL, 'SQL copiado al portapapeles');
+    }
+
+    function switchAuthTab(tab) {
+      clearAuthError();
+      const isLogin = tab !== 'register';
+      document.getElementById('authTabLogin').classList.toggle('btn-primary', isLogin);
+      document.getElementById('authTabRegister').classList.toggle('btn-primary', !isLogin);
+      document.getElementById('formLogin').classList.toggle('hidden', !isLogin);
+      document.getElementById('formRegister').classList.toggle('hidden', isLogin);
+      if (!isLogin) {
+        populateRegisterRoles();
+        updateRegisterRoleUI();
+      }
+    }
+
+    function populateRegisterRoles() {
+      const sel = document.getElementById('regRole');
+      if (!sel) return;
+      const prev = sel.value;
+      const opts = [];
+      if (state.config.allowEmployeeSelfRegister) {
+        opts.push(`<option value="vendedor">Vendedor</option>`);
+        opts.push(`<option value="deposito">Depósito</option>`);
+      }
+      opts.push(`<option value="admin">Administrador (requiere autorización)</option>`);
+      sel.innerHTML = opts.join('');
+      if (prev && Array.from(sel.options).some(o => o.value === prev)) sel.value = prev;
+    }
+
+    function updateRegisterRoleUI() {
+      const role = document.getElementById('regRole')?.value || 'admin';
+      const isAdm = role === 'admin';
+      const hasTok = hasCustomAdminToken();
+      document.getElementById('regAdminCodeWrap').classList.toggle('hidden', !isAdm || !hasTok);
+      document.getElementById('regTokenMissingWarn').classList.toggle('hidden', !isAdm || hasTok);
+      document.getElementById('regBootstrapAuthWrap').classList.toggle('hidden', !isAdm || hasTok);
+      const hint = document.getElementById('regRoleHint');
+      if (hint) {
+        hint.textContent = isAdm
+          ? (hasTok ? 'Se requiere tu Token privado de Administrador.' : 'Autorizá con tu Admin actual. El Token privado es opcional ahora y podés activarlo luego en Mi Perfil.')
+          : 'Cuenta operativa de empleado.';
       }
     }
 
     function renderAuthState() {
       clearAuthError();
-      const hasAdmin = state.users.some(u => u.role === 'admin');
+      const admins = state.users.filter(u => u.role === 'admin');
+      const hasAdmin = admins.length > 0;
       document.getElementById('authFirstRunBox').classList.toggle('hidden', hasAdmin);
       document.getElementById('authNormalBox').classList.toggle('hidden', !hasAdmin);
       const firstRunBanner = document.getElementById('authFirstRunBannerText');
@@ -2554,201 +3123,175 @@
       if (hasAdmin) {
         populateRegisterRoles();
         updateRegisterRoleUI();
-      }
-    }
-
-    function populateRegisterRoles() {
-      const sel = document.getElementById('regRole');
-      const allowEmp = Boolean(state.config.allowEmployeeSelfRegister);
-      const prev = sel.value;
-      const opts = [];
-      if (allowEmp) {
-        opts.push('<option value="vendedor">Vendedor</option>');
-        opts.push('<option value="deposito">Depósito</option>');
-      }
-      opts.push('<option value="admin">Administrador (requiere token privado)</option>');
-      sel.innerHTML = opts.join('');
-      if (prev && Array.from(sel.options).some(o => o.value === prev)) sel.value = prev;
-    }
-
-    function switchAuthTab(tab) {
-      clearAuthError();
-      document.getElementById('formLogin').classList.toggle('hidden', tab !== 'login');
-      document.getElementById('formRegister').classList.toggle('hidden', tab !== 'register');
-      document.getElementById('authTabLogin').classList.toggle('btn-primary', tab === 'login');
-      document.getElementById('authTabRegister').classList.toggle('btn-primary', tab === 'register');
-      if (tab === 'register') {
-        populateRegisterRoles();
-        updateRegisterRoleUI();
-      }
-    }
-
-    function updateRegisterRoleUI() {
-      const role = document.getElementById('regRole').value;
-      const isAdmin = role === 'admin';
-      const hasTok = hasCustomAdminToken();
-      document.getElementById('regAdminCodeWrap').classList.toggle('hidden', !isAdmin || !hasTok);
-      document.getElementById('regTokenMissingWarn').classList.toggle('hidden', !isAdmin || hasTok);
-      document.getElementById('regBootstrapAuthWrap').classList.toggle('hidden', !isAdmin || hasTok);
-      const submitBtn = document.getElementById('btnRegSubmit');
-      submitBtn.disabled = false;
-      submitBtn.textContent = (isAdmin && !hasTok)
-        ? 'Guardar Token y crear Admin'
-        : 'Crear cuenta e ingresar';
-
-      const hint = document.getElementById('regRoleHint');
-      if (!state.config.allowEmployeeSelfRegister) {
-        hint.textContent = 'Para dar de alta empleados (Vendedor / Depósito), crealos desde Admin → Usuarios.';
-      } else {
-        hint.textContent = '';
+        if (!admins.some(isUsableUser)) {
+          showAuthError('La cuenta Administrador existente no tiene una contraseña válida guardada. Tocá "Ver diagnóstico" abajo para copiar el SQL de reinicio de usuarios en Supabase.');
+        }
       }
     }
 
     function handleFirstRunSetup(e) {
       e.preventDefault();
-      clearAuthError();
-      unlockAudio();
-      const uname = document.getElementById('firstUser').value.trim().replace(/\s+/g, '');
-      const pass = document.getElementById('firstPass').value;
-      const tok = document.getElementById('firstAdminToken').value.trim();
+      try {
+        clearAuthError();
+        unlockAudio();
+        const uname = document.getElementById('firstUser').value.trim().replace(/\s+/g, '');
+        const pass = document.getElementById('firstPass').value;
+        const passConfirm = document.getElementById('firstPassConfirm').value;
+        const phone = document.getElementById('firstPhone').value.trim();
 
-      if (!uname) return showAuthError('Ingresá un nombre de usuario válido.');
-      if (pass.length < MIN_PWD_LEN) return showAuthError(`La contraseña debe tener al menos ${MIN_PWD_LEN} caracteres.`);
-      if (tok.length < MIN_TOKEN_LEN) return showAuthError(`El token privado debe tener al menos ${MIN_TOKEN_LEN} caracteres.`);
-      if (tok.toUpperCase() === BLOCKED_LEGACY_TOKEN_SIG) return showAuthError('Elegí un token privado propio distinto al anterior.');
+        if (!uname) return showAuthError('Ingresá un nombre de usuario válido.');
+        if (pass.length < MIN_PWD_LEN) return showAuthError(`La contraseña debe tener al menos ${MIN_PWD_LEN} caracteres.`);
+        if (pass !== passConfirm) return showAuthError('Las contraseñas no coinciden.');
 
-      const user = { username: uname, role: 'admin', updatedAt: Date.now() };
-      setUserPasswordHashed(user, pass);
-      // Preserva otros usuarios operativos si existían y limpia tombstones previos
-      delete state.deletedUsers[uname.toLowerCase()];
-      const existingIdx = state.users.findIndex(u => u.username.toLowerCase() === uname.toLowerCase());
-      if (existingIdx >= 0) state.users[existingIdx] = user;
-      else state.users.push(user);
+        const user = { username: uname, role: 'admin', phone, updatedAt: Date.now() };
+        setUserPasswordHashed(user, pass);
+        delete state.deletedUsers[uname.toLowerCase()];
+        const existingIdx = state.users.findIndex(u => u.username.toLowerCase() === uname.toLowerCase());
+        if (existingIdx >= 0) state.users[existingIdx] = user;
+        else state.users.push(user);
 
-      const tokSalt = makeSalt();
-      state.config.adminCode = '';
-      state.config.adminCodeSalt = tokSalt;
-      state.config.adminCodeHash = hashSecret(tok, tokSalt);
-      state.config.adminCodeUpdatedAt = Date.now();
-      state.config.legacyAdminTokenBlocked = false;
-      state.configUpdatedAt = Date.now();
+        if (phone && !state.config.recoveryPhone) {
+          state.config.recoveryPhone = phone;
+        }
+        state.config.adminCode = '';
+        state.config.legacyAdminTokenBlocked = false;
+        state.configUpdatedAt = Date.now();
 
-      saveState();
-      currentUser = deepClone(user);
-      localStorage.setItem(LAST_USER_KEY, user.username);
-      localStorage.setItem(SESSION_USER_KEY, user.username);
-      seenRequestIds = new Set();
-      renderApp();
-      toast('Administrador y token privado configurados', 'ok');
+        saveState();
+        currentUser = deepClone(user);
+        lsSet(LAST_USER_KEY, user.username);
+        lsSet(SESSION_USER_KEY, user.username);
+        seenRequestIds = new Set();
+        seenRecoveryIds = new Set();
+        renderApp();
+        toast('Administrador creado. Podés activar tu Token privado en 👤 Mi Perfil.', 'ok');
+      } catch (err) {
+        lastRuntimeError = `firstRun: ${err?.message || err}`;
+        return showAuthError(`Error al crear Administrador: ${err?.message || err}`);
+      }
     }
 
     function handleLogin(e) {
       e.preventDefault();
-      clearAuthError();
-      unlockAudio();
-      const uname = document.getElementById('loginUser').value.trim();
-      const pass = document.getElementById('loginPass').value;
-      if (!uname || !pass) return showAuthError('Completá usuario y contraseña.');
-      const found = state.users.find(u => u.username.toLowerCase() === uname.toLowerCase() && verifyUserPassword(u, pass));
-      if (!found) return showAuthError('Usuario o contraseña incorrectos.');
+      try {
+        clearAuthError();
+        unlockAudio();
+        const uname = document.getElementById('loginUser').value.trim();
+        const pass = document.getElementById('loginPass').value;
+        if (!uname || !pass) return showAuthError('Completá usuario y contraseña.');
+        const found = state.users.find(u => u.username.toLowerCase() === uname.toLowerCase() && verifyUserPassword(u, pass));
+        if (!found) return showAuthError('Usuario o contraseña incorrectos. Si no recordás la clave Admin, abrí "Ver diagnóstico" abajo.');
 
-      // Migración transparente: si la cuenta aún tenía clave legacy en texto plano, se cifra al ingresar
-      if (!found.passHash && pass) {
-        setUserPasswordHashed(found, pass);
-        saveState();
+        if (!found.passHash && pass) {
+          setUserPasswordHashed(found, pass);
+          saveState();
+        }
+
+        currentUser = deepClone(found);
+        adminImpersonatingSeller = false;
+        lsSet(LAST_USER_KEY, found.username);
+        lsSet(SESSION_USER_KEY, found.username);
+        seenRequestIds = new Set();
+        renderApp();
+        toast(`Bienvenido, ${found.username}`, 'ok');
+      } catch (err) {
+        lastRuntimeError = `login: ${err?.message || err}`;
+        return showAuthError(`Error al iniciar sesión: ${err?.message || err}`);
       }
-
-      currentUser = deepClone(found);
-      adminImpersonatingSeller = false;
-      localStorage.setItem(LAST_USER_KEY, found.username);
-      localStorage.setItem(SESSION_USER_KEY, found.username);
-      seenRequestIds = new Set();
-      renderApp();
-      toast(`Bienvenido, ${found.username}`, 'ok');
     }
 
     function handleRegister(e) {
       e.preventDefault();
-      clearAuthError();
-      unlockAudio();
-      const uname = document.getElementById('regUser').value.trim().replace(/\s+/g, '');
-      const pass = document.getElementById('regPass').value;
-      const role = document.getElementById('regRole').value || 'admin';
-      if (!uname) return showAuthError('Ingresá un nombre de usuario válido (sin espacios).');
-      if (pass.length < MIN_PWD_LEN) {
-        return showAuthError(`La contraseña debe tener al menos ${MIN_PWD_LEN} caracteres.`);
-      }
-      if (state.users.some(u => u.username.toLowerCase() === uname.toLowerCase())) {
-        return showAuthError(`El usuario "${uname}" ya existe.`);
-      }
-
-      let configuredNewToken = false;
-      if (role === 'admin') {
-        if (!hasCustomAdminToken()) {
-          const authAdminUser = document.getElementById('regAuthAdminUser').value.trim();
-          const authAdminPass = document.getElementById('regAuthAdminPass').value;
-          const newTok = document.getElementById('regNewPrivateToken').value.trim();
-          const newTokConfirm = document.getElementById('regNewPrivateTokenConfirm').value.trim();
-
-          if (!authAdminUser || !authAdminPass) {
-            return showAuthError('Ingresá usuario y contraseña de tu Administrador actual para autorizar el alta.');
-          }
-          const existingAdmin = state.users.find(
-            u => u.role === 'admin' && u.username.toLowerCase() === authAdminUser.toLowerCase() && verifyUserPassword(u, authAdminPass)
-          );
-          if (!existingAdmin) {
-            return showAuthError('Usuario o contraseña del Administrador actual incorrectos.');
-          }
-          if (newTok.length < MIN_TOKEN_LEN) {
-            return showAuthError(`Tu nuevo Token privado debe tener al menos ${MIN_TOKEN_LEN} caracteres.`);
-          }
-          if (newTok !== newTokConfirm) {
-            return showAuthError('Los tokens privados ingresados no coinciden.');
-          }
-          if (newTok.toUpperCase() === BLOCKED_LEGACY_TOKEN_SIG) {
-            return showAuthError('Elegí un Token privado propio distinto al anterior.');
-          }
-
-          if (!existingAdmin.passHash && authAdminPass) {
-            setUserPasswordHashed(existingAdmin, authAdminPass);
-          }
-          const tokSalt = makeSalt();
-          state.config.adminCode = '';
-          state.config.adminCodeSalt = tokSalt;
-          state.config.adminCodeHash = hashSecret(newTok, tokSalt);
-          state.config.adminCodeUpdatedAt = Date.now();
-          state.config.legacyAdminTokenBlocked = false;
-          state.configUpdatedAt = Date.now();
-          configuredNewToken = true;
-        } else {
-          const code = document.getElementById('regAdminCode').value.trim();
-          if (!verifyAdminToken(code)) {
-            return showAuthError('Token privado de autorización Admin incorrecto.');
-          }
+      try {
+        clearAuthError();
+        unlockAudio();
+        const uname = document.getElementById('regUser').value.trim().replace(/\s+/g, '');
+        const phone = document.getElementById('regPhone').value.trim();
+        const pass = document.getElementById('regPass').value;
+        const role = document.getElementById('regRole').value || 'admin';
+        if (!uname) return showAuthError('Ingresá un nombre de usuario válido (sin espacios).');
+        if (pass.length < MIN_PWD_LEN) {
+          return showAuthError(`La contraseña debe tener al menos ${MIN_PWD_LEN} caracteres.`);
         }
-      } else if (!state.config.allowEmployeeSelfRegister) {
-        return showAuthError('El auto-registro de empleados está desactivado; pedile tu cuenta al Administrador.');
+        if (state.users.some(u => u.username.toLowerCase() === uname.toLowerCase())) {
+          return showAuthError(`El usuario "${uname}" ya existe.`);
+        }
+
+        let configuredNewToken = false;
+        if (role === 'admin') {
+          if (!hasCustomAdminToken()) {
+            const authAdminUser = document.getElementById('regAuthAdminUser').value.trim();
+            const authAdminPass = document.getElementById('regAuthAdminPass').value;
+            const newTok = document.getElementById('regNewPrivateToken').value.trim();
+            const newTokConfirm = document.getElementById('regNewPrivateTokenConfirm').value.trim();
+
+            if (!authAdminUser || !authAdminPass) {
+              return showAuthError('Ingresá usuario y contraseña de tu Administrador actual para autorizar el alta.');
+            }
+            const existingAdmin = state.users.find(
+              u => u.role === 'admin' && u.username.toLowerCase() === authAdminUser.toLowerCase() && verifyUserPassword(u, authAdminPass)
+            );
+            if (!existingAdmin) {
+              return showAuthError('Usuario o contraseña del Administrador actual incorrectos. Si no los recordás, abrí "¿Olvidaste tu usuario o contraseña?".');
+            }
+
+            if (newTok || newTokConfirm) {
+              if (newTok.length < MIN_TOKEN_LEN) {
+                return showAuthError(`Tu nuevo Token privado debe tener al menos ${MIN_TOKEN_LEN} caracteres.`);
+              }
+              if (newTok !== newTokConfirm) {
+                return showAuthError('Los tokens privados ingresados no coinciden.');
+              }
+              if (newTok.toUpperCase() === BLOCKED_LEGACY_TOKEN_SIG) {
+                return showAuthError('Elegí un Token privado propio distinto al anterior.');
+              }
+              const tokSalt = makeSalt();
+              state.config.adminCode = '';
+              state.config.adminCodeSalt = tokSalt;
+              state.config.adminCodeHash = hashSecret(newTok, tokSalt);
+              state.config.adminCodeUpdatedAt = Date.now();
+              state.config.legacyAdminTokenBlocked = false;
+              state.configUpdatedAt = Date.now();
+              configuredNewToken = true;
+            }
+
+            if (!existingAdmin.passHash && authAdminPass) {
+              setUserPasswordHashed(existingAdmin, authAdminPass);
+            }
+          } else {
+            const code = document.getElementById('regAdminCode').value.trim();
+            if (!verifyAdminToken(code)) {
+              return showAuthError('Token privado de autorización Admin incorrecto.');
+            }
+          }
+        } else if (!state.config.allowEmployeeSelfRegister) {
+          return showAuthError('El auto-registro de empleados está desactivado; pedile tu cuenta al Administrador.');
+        }
+
+        const newUser = { username: uname, role, phone, updatedAt: Date.now() };
+        setUserPasswordHashed(newUser, pass);
+        delete state.deletedUsers[uname.toLowerCase()];
+        state.users.push(newUser);
+        saveState();
+
+        document.getElementById('regUser').value = '';
+        document.getElementById('regPhone').value = '';
+        document.getElementById('regPass').value = '';
+        document.getElementById('regAdminCode').value = '';
+        document.getElementById('regAuthAdminUser').value = '';
+        document.getElementById('regAuthAdminPass').value = '';
+        document.getElementById('regNewPrivateToken').value = '';
+        document.getElementById('regNewPrivateTokenConfirm').value = '';
+
+        currentUser = deepClone(newUser);
+        lsSet(LAST_USER_KEY, newUser.username);
+        lsSet(SESSION_USER_KEY, newUser.username);
+        renderApp();
+        toast(configuredNewToken ? 'Token privado guardado y Administrador creado' : 'Cuenta creada correctamente', 'ok');
+      } catch (err) {
+        lastRuntimeError = `register: ${err?.message || err}`;
+        return showAuthError(`Error al crear cuenta: ${err?.message || err}`);
       }
-
-      const newUser = { username: uname, role, updatedAt: Date.now() };
-      setUserPasswordHashed(newUser, pass);
-      delete state.deletedUsers[uname.toLowerCase()];
-      state.users.push(newUser);
-      saveState();
-
-      document.getElementById('regUser').value = '';
-      document.getElementById('regPass').value = '';
-      document.getElementById('regAdminCode').value = '';
-      document.getElementById('regAuthAdminUser').value = '';
-      document.getElementById('regAuthAdminPass').value = '';
-      document.getElementById('regNewPrivateToken').value = '';
-      document.getElementById('regNewPrivateTokenConfirm').value = '';
-
-      currentUser = deepClone(newUser);
-      localStorage.setItem(LAST_USER_KEY, newUser.username);
-      localStorage.setItem(SESSION_USER_KEY, newUser.username);
-      renderApp();
-      toast(configuredNewToken ? 'Token privado guardado y Administrador creado' : 'Cuenta creada correctamente', 'ok');
     }
 
     function logout() {
@@ -2756,13 +3299,81 @@
       currentUser = null;
       adminImpersonatingSeller = false;
       cart = [];
-      localStorage.removeItem(SESSION_USER_KEY);
-      document.getElementById('loginPass').value = '';
+      lsRemove(SESSION_USER_KEY);
+      const lp = document.getElementById('loginPass');
+      if (lp) lp.value = '';
       renderApp();
     }
+
+    /* =========================================================================
+       NAVEGACIÓN Y RENDER PRINCIPAL
+       ========================================================================= */
+    function renderHeader() {
+      const store = state?.config?.storeName || 'Embalando';
+      const addr = state?.config?.address || '';
+      const phone = state?.config?.phone || '';
+      document.getElementById('hdrLogo').textContent = store.charAt(0).toUpperCase() || 'E';
+      document.getElementById('hdrStoreName').textContent = store;
+      document.getElementById('hdrStoreSub').textContent = [addr, phone].filter(Boolean).join(' · ') || 'POS, Stock y Depósito';
+
+      const userBadge = document.getElementById('hdrUserBadge');
+      const btnLogout = document.getElementById('btnLogout');
+      if (currentUser) {
+        userBadge.textContent = `👤 ${currentUser.username} (${currentUser.role})`;
+        userBadge.classList.remove('hidden');
+        btnLogout.classList.remove('hidden');
+      } else {
+        userBadge.classList.add('hidden');
+        btnLogout.classList.add('hidden');
+      }
+      updateSoundButton();
+      updateSyncBadge();
+    }
+
+    function renderApp() {
+      const vAuth = document.getElementById('viewAuth');
+      const vSeller = document.getElementById('viewSeller');
+      const vWh = document.getElementById('viewWarehouse');
+      const vAdmin = document.getElementById('viewAdmin');
+      [vAuth, vSeller, vWh, vAdmin].forEach(el => el?.classList.add('hidden'));
+
+      const fileWarn = document.getElementById('authFileWarn');
+      if (fileWarn) fileWarn.classList.toggle('hidden', !(location.protocol === 'file:' || location.protocol === 'content:'));
+
+      renderHeader();
+
+      if (!currentUser) {
+        vAuth.classList.remove('hidden');
+        renderAuthState();
+        updateMobileCartFab();
+        return;
+      }
+
+      const eff = (currentUser.role === 'admin' && adminImpersonatingSeller) ? 'vendedor' : currentUser.role;
+      if (eff === 'vendedor') {
+        vSeller.classList.remove('hidden');
+        document.getElementById('impersonationBanner').classList.toggle('hidden', !adminImpersonatingSeller);
+        document.getElementById('sellerCurrencyPill').textContent = state.config.currency || '$';
+        switchSellerSubTab(activeSellerTab);
+        renderSellerCatalog();
+        renderCart();
+        renderSellerRequests();
+      } else if (eff === 'deposito') {
+        vWh.classList.remove('hidden');
+        renderWarehouse();
+      } else {
+        vAdmin.classList.remove('hidden');
+        renderAdminRecoveryRequests();
+        renderSecurityStatus();
+        switchAdminTab(activeAdminTab);
+      }
+      updateMobileCartFab();
+    }
+
     function enterSellerMode() {
       if (!currentUser || currentUser.role !== 'admin') return;
       adminImpersonatingSeller = true;
+      activeSellerTab = 'catalog';
       renderApp();
     }
     function exitSellerMode() {
@@ -2770,149 +3381,29 @@
       renderApp();
     }
 
-    /* =========================================================================
-       ROUTER DE VISTAS Y RENDER GENERAL
-       ========================================================================= */
-    function renderHeader() {
-      const name = state.config.storeName || 'Embalando';
-      document.getElementById('hdrStoreName').textContent = name;
-      document.getElementById('hdrStoreSub').textContent = `${state.config.address || ''} · ${state.config.phone || ''}`;
-      document.getElementById('hdrLogo').textContent = (name[0] || 'E').toUpperCase();
-      updateSyncBadge(hasSupabase() ? (lastSyncBadgeMode === 'local' ? (syncMeta.autoSyncEnabled ? (syncMeta.syncDirty ? 'dirty' : 'ok') : 'paused') : lastSyncBadgeMode) : 'local');
-      const badge = document.getElementById('hdrUserBadge');
-      const btnLogout = document.getElementById('btnLogout');
-      if (currentUser) {
-        badge.textContent = `${currentUser.username} (${currentUser.role})`;
-        badge.classList.remove('hidden');
-        btnLogout.classList.remove('hidden');
-      } else {
-        badge.classList.add('hidden');
-        btnLogout.classList.add('hidden');
-      }
-    }
-
-    function renderApp() {
-      renderHeader();
-      const vAuth = document.getElementById('viewAuth');
-      const vSeller = document.getElementById('viewSeller');
-      const vWh = document.getElementById('viewWarehouse');
-      const vAdmin = document.getElementById('viewAdmin');
-      [vAuth, vSeller, vWh, vAdmin].forEach(el => el.classList.add('hidden'));
-      document.getElementById('mobileCartFab').classList.remove('show');
-
-      if (!currentUser) {
-        vAuth.classList.remove('hidden');
-        const proto = location.protocol;
-        document.getElementById('authFileWarn').classList.toggle('hidden', proto !== 'file:' && proto !== 'content:');
-        renderAuthState();
-        return;
-      }
-
-      const eff = (currentUser.role === 'admin' && adminImpersonatingSeller) ? 'vendedor' : currentUser.role;
-      if (eff === 'vendedor') {
-        vSeller.classList.remove('hidden');
-        document.getElementById('impersonationBanner').classList.toggle('hidden', !(currentUser.role === 'admin' && adminImpersonatingSeller));
-        document.getElementById('sellerCurrencyPill').textContent = `ARS ${state.config.currency}`;
-        switchSellerSubTab(activeSellerTab);
-        renderSellerCatalog();
-        renderCart();
-        renderSellerRequests();
-      } else if (eff === 'deposito') {
-        vWh.classList.remove('hidden');
-        updateAudioBanner();
-        renderWarehouse();
-      } else {
-        vAdmin.classList.remove('hidden');
-        renderAdmin();
-        renderAdminProducts();
-        renderCash();
-        loadConfigInputs();
-        renderUsersTable();
-        renderDiagnostics();
-      }
-    }
-
-    function refreshCurrentViewSoft(prevReqStatuses = null) {
-      // Sincroniza rol/eliminación de la sesión actual si otro admin lo modificó en la nube
-      if (currentUser) {
-        const updatedSelf = state.users.find(u => u.username.toLowerCase() === currentUser.username.toLowerCase());
-        if (!updatedSelf && state.users.length > 0) {
-          toast('Tu usuario fue eliminado por un Administrador', 'err');
-          logout();
-          return;
-        }
-        if (updatedSelf && updatedSelf.role !== currentUser.role) {
-          currentUser = deepClone(updatedSelf);
-          adminImpersonatingSeller = false;
-          renderApp();
-          toast(`Tu rol fue actualizado a: ${updatedSelf.role}`, 'warn');
-          return;
-        }
-      }
-
-      renderHeader();
-      if (!currentUser) {
-        renderAuthState();
-        return;
-      }
-      const eff = (currentUser.role === 'admin' && adminImpersonatingSeller) ? 'vendedor' : currentUser.role;
-      if (eff === 'vendedor') {
-        renderSellerCatalog();
-        renderCart();
-        renderSellerRequests();
-        if (prevReqStatuses) {
-          const newlyPrep = state.requests.filter(r => r.seller === currentUser.username && r.status === 'preparado' && prevReqStatuses.get(r.id) === 'pendiente');
-          if (newlyPrep.length) {
-            const msg = `Depósito preparó: ${newlyPrep[0].name} (${newlyPrep[0].qty} u.)`;
-            toast(`✅ ${msg}`, 'ok');
-            notifySystem('Pedido preparado', msg);
-            playBeep(1318, 0.14);
-          }
-        }
-      } else if (eff === 'deposito') {
-        renderWarehouse();
-      } else {
-        renderAdmin();
-        if (!document.getElementById('adminProductsSection').classList.contains('hidden')) renderAdminProducts();
-        if (!document.getElementById('adminCashSection').classList.contains('hidden')) renderCash();
-        if (!document.getElementById('adminConfigSection').classList.contains('hidden')) {
-          renderSecurityStatus();
-          renderUsersTable();
-          renderDiagnostics();
-        }
-      }
-    }
-
-    /* =========================================================================
-       VENDEDOR — CATÁLOGO, DESCUENTOS MÚLTIPLES, CARRITO Y PEDIDOS
-       ========================================================================= */
     function switchSellerSubTab(tab) {
-      activeSellerTab = tab;
-      const isNarrow = window.innerWidth <= 980;
-      const secCat = document.getElementById('sellerCatalogSection');
-      const secReq = document.getElementById('sellerRequestsSection');
-      const aside = document.getElementById('sellerCartAside');
+      activeSellerTab = tab || 'catalog';
+      const isMobile = window.innerWidth <= 980;
+      const isReqs = activeSellerTab === 'requests';
+      const isCart = activeSellerTab === 'cart';
 
-      document.getElementById('subTabCatalog').classList.toggle('btn-primary', tab === 'catalog');
-      document.getElementById('subTabCart').classList.toggle('btn-primary', tab === 'cart');
-      document.getElementById('subTabMyRequests').classList.toggle('btn-primary', tab === 'requests');
+      document.getElementById('subTabCatalog').classList.toggle('btn-primary', activeSellerTab === 'catalog');
+      document.getElementById('subTabCart').classList.toggle('btn-primary', isCart);
+      document.getElementById('subTabMyRequests').classList.toggle('btn-primary', isReqs);
 
-      if (tab === 'requests') {
-        secCat.classList.add('hidden');
-        secReq.classList.remove('hidden');
-        renderSellerRequests();
+      document.getElementById('sellerRequestsSection').classList.toggle('hidden', !isReqs);
+      document.getElementById('sellerCatalogSection').classList.toggle('hidden', isReqs);
+
+      const catCol = document.getElementById('sellerCatalogCol');
+      const cartAside = document.getElementById('sellerCartAside');
+      if (isMobile) {
+        catCol.classList.toggle('hidden', isCart);
+        cartAside.classList.toggle('hidden', !isCart);
       } else {
-        secCat.classList.remove('hidden');
-        secReq.classList.add('hidden');
-        const catalogCol = secCat.children[0];
-        if (isNarrow) {
-          catalogCol.classList.toggle('hidden', tab === 'cart');
-          aside.classList.toggle('hidden', tab !== 'cart');
-        } else {
-          catalogCol.classList.remove('hidden');
-          aside.classList.remove('hidden');
-        }
+        catCol.classList.remove('hidden');
+        cartAside.classList.remove('hidden');
       }
+      if (isReqs) renderSellerRequests();
       updateMobileCartFab();
     }
 
@@ -2929,6 +3420,9 @@
       }
     }
 
+    /* =========================================================================
+       VENDEDOR — CATÁLOGO, CARRITO, DESCUENTOS EN EFECTIVO Y PEDIDOS
+       ========================================================================= */
     function renderSellerCatalog() {
       const q = normText((document.getElementById('sellerSearch').value || '').trim());
       const cats = ['Todas', ...Array.from(new Set(state.products.map(p => p.category || 'General'))).sort()];
@@ -3156,7 +3650,6 @@
           lineTotal: round2(lineSub - lineCashDisc)
         });
 
-        // Solo sugerir próximo tramo si mejora realmente el porcentaje actual
         if (cartMode === 'sale' && Array.isArray(p.discounts) && p.discounts.length) {
           const next = p.discounts.find(d => d.minQty > item.qty && d.pct > curPct);
           if (next) {
@@ -3271,6 +3764,7 @@
       const sale = {
         id: saleId,
         createdAtMs: now,
+        updatedAt: now,
         seller: currentUser.username,
         type: isReturn ? 'devolucion' : 'venta',
         method: payMethod,
@@ -3502,16 +3996,17 @@
        ADMIN — RESUMEN, GRÁFICO SVG, RANKING, CATÁLOGO, CAJA, SEGURIDAD Y NUBE
        ========================================================================= */
     function switchAdminTab(tab) {
+      activeAdminTab = tab || 'summary';
       const map = { summary: 'adminSummarySection', products: 'adminProductsSection', cash: 'adminCashSection', config: 'adminConfigSection' };
       const btns = { summary: 'admTabSummary', products: 'admTabProducts', cash: 'admTabCash', config: 'admTabConfig' };
       for (const k of Object.keys(map)) {
-        document.getElementById(map[k]).classList.toggle('hidden', k !== tab);
-        document.getElementById(btns[k]).classList.toggle('btn-primary', k === tab);
+        document.getElementById(map[k]).classList.toggle('hidden', k !== activeAdminTab);
+        document.getElementById(btns[k]).classList.toggle('btn-primary', k === activeAdminTab);
       }
-      if (tab === 'summary') renderAdmin();
-      if (tab === 'products') renderAdminProducts();
-      if (tab === 'cash') renderCash();
-      if (tab === 'config') { loadConfigInputs(); renderSecurityStatus(); renderUsersTable(); renderDiagnostics(); }
+      if (activeAdminTab === 'summary') renderAdmin();
+      if (activeAdminTab === 'products') renderAdminProducts();
+      if (activeAdminTab === 'cash') renderCash();
+      if (activeAdminTab === 'config') { loadConfigInputs(); renderSecurityStatus(); renderUsersTable(); renderDiagnostics(); }
     }
 
     function setAdminRange(r) {
@@ -3794,7 +4289,6 @@
             const canvas = document.createElement('canvas');
             canvas.width = cw; canvas.height = ch;
             const ctx = canvas.getContext('2d');
-            // Fondo blanco para PNG transparentes antes de exportar a JPEG
             ctx.fillStyle = '#ffffff';
             ctx.fillRect(0, 0, cw, ch);
             ctx.drawImage(img, 0, 0, cw, ch);
@@ -3941,7 +4435,7 @@
       toast(added ? `Se restauraron ${added} artículos base` : 'Todos los artículos base ya están presentes', 'ok');
     }
 
-    // ---- Caja y Export CSV (con neutralización anti-fórmulas) ----
+    // ---- Caja y Export CSV ----
     function addCashMovement() {
       const type = document.getElementById('cashType').value;
       const method = document.getElementById('cashMethod').value;
@@ -4018,6 +4512,7 @@
       document.getElementById('cfgName').value = state.config.storeName || '';
       document.getElementById('cfgAddress').value = state.config.address || '';
       document.getElementById('cfgPhone').value = state.config.phone || '';
+      document.getElementById('cfgRecoveryPhone').value = state.config.recoveryPhone || '';
       document.getElementById('cfgCuit').value = state.config.cuit || '';
       document.getElementById('cfgCurrency').value = state.config.currency || '$';
       document.getElementById('cfgFooter').value = state.config.ticketFooter || '';
@@ -4033,42 +4528,54 @@
     function renderSecurityStatus() {
       const hasTok = hasCustomAdminToken();
       const badge = document.getElementById('cfgTokenStatusBadge');
-      badge.className = `pill ${hasTok ? 'pill-ok' : 'pill-warn'}`;
-      badge.textContent = hasTok ? 'Token privado activo (SHA-256)' : 'Sin token configurado';
+      if (badge) {
+        badge.className = `pill ${hasTok ? 'pill-ok' : 'pill-warn'}`;
+        badge.textContent = hasTok ? 'Token privado activo (SHA-256)' : 'Sin token configurado';
+      }
 
-      document.getElementById('cfgLegacyTokenWarn').classList.toggle('hidden', !state.config.legacyAdminTokenBlocked || hasTok);
-      document.getElementById('cfgCurrentAuthWrap').classList.toggle('hidden', !hasTok);
-      document.getElementById('btnRevokeAdminToken').classList.toggle('hidden', !hasTok);
+      document.getElementById('cfgLegacyTokenWarn')?.classList.toggle('hidden', !state.config.legacyAdminTokenBlocked || hasTok);
+      document.getElementById('cfgCurrentAuthWrap')?.classList.toggle('hidden', !hasTok);
+      document.getElementById('btnRevokeAdminToken')?.classList.toggle('hidden', !hasTok);
+
+      // Recordatorio visible para Admin mientras no haya activado su Token privado
+      const admReminder = document.getElementById('admNoTokenReminder');
+      if (admReminder) {
+        admReminder.classList.toggle('hidden', !(currentUser && currentUser.role === 'admin' && !hasTok));
+      }
+
+      // Estado sincronizado dentro del modal Mi Perfil
+      const profBadge = document.getElementById('profTokenBadge');
+      if (profBadge) {
+        profBadge.className = `pill ${hasTok ? 'pill-ok' : 'pill-warn'}`;
+        profBadge.textContent = hasTok ? 'Token activo (SHA-256)' : 'Sin token';
+      }
+      document.getElementById('profCurAuthWrap')?.classList.toggle('hidden', !hasTok);
+      document.getElementById('profBtnRevokeToken')?.classList.toggle('hidden', !hasTok);
 
       const legacyCount = state.users.filter(u => !u.passHash).length;
-      document.getElementById('cfgLegacyUsersBanner').classList.toggle('hidden', legacyCount === 0);
+      document.getElementById('cfgLegacyUsersBanner')?.classList.toggle('hidden', legacyCount === 0);
       if (legacyCount > 0) {
         document.getElementById('cfgLegacyUsersText').textContent = `Hay ${legacyCount} usuario(s) con contraseña en formato antiguo sin cifrar.`;
       }
     }
 
-    function saveCustomAdminToken(e) {
-      e.preventDefault();
-      const curAuth = document.getElementById('cfgCurrentAdminAuth').value;
-      const newTok = document.getElementById('cfgNewAdminToken').value.trim();
-      const confirmTok = document.getElementById('cfgNewAdminTokenConfirm').value.trim();
-
+    function applyNewAdminToken(curAuth, newTok, confirmTok) {
       if (hasCustomAdminToken()) {
         const liveAdmin = state.users.find(u => u.username.toLowerCase() === currentUser?.username.toLowerCase());
         const okByToken = verifyAdminToken(curAuth);
         const okByPwd = liveAdmin && verifyUserPassword(liveAdmin, curAuth);
         if (!okByToken && !okByPwd) {
-          return toast('Confirmá con tu contraseña de Admin actual o tu token actual', 'err');
+          return { ok: false, msg: 'Confirmá con tu contraseña de Admin actual o tu token actual.' };
         }
       }
       if (newTok.length < MIN_TOKEN_LEN) {
-        return toast(`El nuevo token debe tener al menos ${MIN_TOKEN_LEN} caracteres`, 'warn');
+        return { ok: false, msg: `El nuevo token debe tener al menos ${MIN_TOKEN_LEN} caracteres.` };
       }
       if (newTok !== confirmTok) {
-        return toast('Los tokens ingresados no coinciden', 'err');
+        return { ok: false, msg: 'Los tokens ingresados no coinciden.' };
       }
       if (newTok.toUpperCase() === BLOCKED_LEGACY_TOKEN_SIG) {
-        return toast('Elegí un token privado propio distinto al token público anterior', 'err');
+        return { ok: false, msg: 'Elegí un token privado propio distinto al token público anterior.' };
       }
 
       const salt = makeSalt();
@@ -4078,18 +4585,13 @@
       state.config.adminCodeUpdatedAt = Date.now();
       state.config.legacyAdminTokenBlocked = false;
       state.configUpdatedAt = Date.now();
-
-      document.getElementById('cfgCurrentAdminAuth').value = '';
-      document.getElementById('cfgNewAdminToken').value = '';
-      document.getElementById('cfgNewAdminTokenConfirm').value = '';
       saveState();
       renderSecurityStatus();
       renderDiagnostics();
-      toast('Token privado de Admin guardado y cifrado', 'ok');
+      return { ok: true, msg: 'Token privado de Admin guardado. Nadie podrá crear un nuevo Admin sin él.' };
     }
 
-    function revokeCustomAdminToken() {
-      const curAuth = document.getElementById('cfgCurrentAdminAuth').value;
+    function performRevokeAdminToken(curAuth, onSuccess) {
       const liveAdmin = state.users.find(u => u.username.toLowerCase() === currentUser?.username.toLowerCase());
       const okByToken = verifyAdminToken(curAuth);
       const okByPwd = liveAdmin && verifyUserPassword(liveAdmin, curAuth);
@@ -4098,7 +4600,7 @@
       }
       showConfirm({
         title: 'Revocar Token privado de Admin',
-        message: 'Se deshabilitará el alta de nuevos Administradores desde la pantalla de login hasta que definas un nuevo token.',
+        message: 'Se quitará el Token privado actual. Mientras no tengas token, solo un Admin actual podrá autorizar nuevos Admins con su contraseña.',
         confirmText: 'Revocar token',
         danger: true,
         onConfirm: () => {
@@ -4108,12 +4610,32 @@
           state.config.adminCodeUpdatedAt = Date.now();
           state.config.legacyAdminTokenBlocked = false;
           state.configUpdatedAt = Date.now();
-          document.getElementById('cfgCurrentAdminAuth').value = '';
           saveState();
           renderSecurityStatus();
           renderDiagnostics();
-          toast('Token revocado. Alta externa de Admin deshabilitada.', 'ok');
+          if (typeof onSuccess === 'function') onSuccess();
+          toast('Token revocado.', 'ok');
         }
+      });
+    }
+
+    function saveCustomAdminToken(e) {
+      e.preventDefault();
+      const res = applyNewAdminToken(
+        document.getElementById('cfgCurrentAdminAuth').value,
+        document.getElementById('cfgNewAdminToken').value.trim(),
+        document.getElementById('cfgNewAdminTokenConfirm').value.trim()
+      );
+      if (!res.ok) return toast(res.msg, 'err');
+      document.getElementById('cfgCurrentAdminAuth').value = '';
+      document.getElementById('cfgNewAdminToken').value = '';
+      document.getElementById('cfgNewAdminTokenConfirm').value = '';
+      toast(res.msg, 'ok');
+    }
+
+    function revokeCustomAdminToken() {
+      performRevokeAdminToken(document.getElementById('cfgCurrentAdminAuth').value, () => {
+        document.getElementById('cfgCurrentAdminAuth').value = '';
       });
     }
 
@@ -4145,6 +4667,7 @@
       state.config.storeName = document.getElementById('cfgName').value.trim() || 'Embalando';
       state.config.address = document.getElementById('cfgAddress').value.trim();
       state.config.phone = document.getElementById('cfgPhone').value.trim();
+      state.config.recoveryPhone = document.getElementById('cfgRecoveryPhone').value.trim();
       state.config.cuit = document.getElementById('cfgCuit').value.trim();
       state.config.currency = document.getElementById('cfgCurrency').value.trim() || '$';
       state.config.ticketFooter = document.getElementById('cfgFooter').value.trim();
@@ -4154,6 +4677,570 @@
       renderAdmin();
       renderAdminProducts();
       toast('Datos del comercio guardados', 'ok');
+    }
+
+    function renderUsersTable() {
+      renderAdminRecoveryRequests();
+      const box = document.getElementById('adminUsersList');
+      if (!box) return;
+      if (!state.users.length) {
+        box.innerHTML = `<div class="muted">No hay usuarios cargados.</div>`;
+        return;
+      }
+      box.innerHTML = `
+        <table>
+          <thead><tr><th>Usuario</th><th>WhatsApp</th><th>Rol</th><th>Seguridad</th><th>Acciones</th></tr></thead>
+          <tbody>
+            ${state.users.map(u => {
+              const roleBadge = u.role === 'admin' ? 'pill-info' : (u.role === 'deposito' ? 'pill-warn' : 'pill-ok');
+              const secBadge = u.passHash
+                ? '<span class="pill pill-ok">SHA-256</span>'
+                : '<span class="pill pill-warn">Legacy</span>';
+              const isSelf = currentUser && currentUser.username.toLowerCase() === u.username.toLowerCase();
+              const hasRec = u.recovery && u.recovery.expiresAt > Date.now();
+              return `
+                <tr>
+                  <td><b>${esc(u.username)}</b>${isSelf ? ' <span class="muted" style="font-size:11px;">(vos)</span>' : ''}${hasRec ? ' <span class="pill pill-info" style="font-size:10px;">Código activo</span>' : ''}</td>
+                  <td class="muted" style="white-space:nowrap;">${u.phone ? esc(u.phone) : 'Sin WA'}</td>
+                  <td><span class="pill ${roleBadge}">${esc(u.role)}</span></td>
+                  <td>${secBadge}</td>
+                  <td>
+                    <div class="row" style="gap:4px;">
+                      <button type="button" class="btn btn-xs" data-usr-action="edit" data-user="${esc(u.username)}">Editar</button>
+                      <button type="button" class="btn btn-xs btn-ok" data-usr-action="wa_code" data-user="${esc(u.username)}" title="Generar y enviar código de recuperación por WhatsApp">🔑 Código WA</button>
+                      <button type="button" class="btn btn-xs btn-info" data-usr-action="wa_user" data-user="${esc(u.username)}" title="Enviar recordatorio de usuario por WhatsApp">👤 Usuario WA</button>
+                      <button type="button" class="btn btn-xs btn-err" data-usr-action="del" data-user="${esc(u.username)}" ${isSelf ? 'disabled' : ''}>🗑️</button>
+                    </div>
+                  </td>
+                </tr>`;
+            }).join('')}
+          </tbody>
+        </table>`;
+    }
+
+    function showUserModalError(msg) {
+      const el = document.getElementById('usrModalError');
+      if (el) {
+        el.textContent = `⚠️ ${msg}`;
+        el.classList.remove('hidden');
+      }
+      toast(msg, 'err');
+      return false;
+    }
+
+    function openUserModal(uname = '') {
+      const errEl = document.getElementById('usrModalError');
+      if (errEl) { errEl.textContent = ''; errEl.classList.add('hidden'); }
+      const u = uname ? state.users.find(x => x.username === uname) : null;
+      document.getElementById('modalUserTitle').textContent = u ? `Editar usuario: ${u.username}` : 'Nuevo usuario';
+      document.getElementById('usrEditKey').value = u ? u.username.toLowerCase() : '';
+      document.getElementById('usrUsername').value = u ? u.username : '';
+      document.getElementById('usrPhone').value = u ? (u.phone || '') : '';
+      document.getElementById('usrPass').value = '';
+      document.getElementById('usrRole').value = u ? u.role : 'vendedor';
+      openModal('modalUser');
+    }
+
+    function saveUserFromModal(e) {
+      e.preventDefault();
+      const errEl = document.getElementById('usrModalError');
+      if (errEl) { errEl.textContent = ''; errEl.classList.add('hidden'); }
+      const editKey = document.getElementById('usrEditKey').value;
+      const username = document.getElementById('usrUsername').value.trim().replace(/\s+/g, '');
+      const phone = document.getElementById('usrPhone').value.trim();
+      const pass = document.getElementById('usrPass').value;
+      const role = document.getElementById('usrRole').value;
+      if (!username) return showUserModalError('Ingresá un nombre de usuario válido (sin espacios).');
+
+      if (editKey) {
+        const u = state.users.find(x => x.username.toLowerCase() === editKey);
+        if (!u) return;
+        const admins = state.users.filter(x => x.role === 'admin').length;
+        if (u.role === 'admin' && role !== 'admin' && admins <= 1) {
+          return showUserModalError('Debe quedar al menos 1 administrador.');
+        }
+        if (username.toLowerCase() !== editKey && state.users.some(x => x.username.toLowerCase() === username.toLowerCase())) {
+          return showUserModalError(`El usuario "${username}" ya existe.`);
+        }
+        u.username = username;
+        u.phone = phone;
+        if (pass) {
+          if (pass.length < MIN_PWD_LEN) return showUserModalError(`La contraseña debe tener al menos ${MIN_PWD_LEN} caracteres.`);
+          setUserPasswordHashed(u, pass);
+          delete u.recovery;
+        }
+        u.role = role;
+        u.updatedAt = Date.now();
+        if (currentUser && currentUser.username.toLowerCase() === editKey) {
+          currentUser = deepClone(u);
+          lsSet(SESSION_USER_KEY, u.username);
+        }
+      } else {
+        if (pass.length < MIN_PWD_LEN) return showUserModalError(`La contraseña debe tener al menos ${MIN_PWD_LEN} caracteres.`);
+        if (state.users.some(x => x.username.toLowerCase() === username.toLowerCase())) {
+          return showUserModalError(`El usuario "${username}" ya existe.`);
+        }
+        delete state.deletedUsers[username.toLowerCase()];
+        const newUser = { username, role, phone, updatedAt: Date.now() };
+        setUserPasswordHashed(newUser, pass);
+        state.users.push(newUser);
+      }
+      saveState();
+      renderUsersTable();
+      renderSecurityStatus();
+      renderDiagnostics();
+      renderHeader();
+      closeModal('modalUser');
+      toast('Usuario guardado', 'ok');
+    }
+
+    /* =========================================================================
+       MI PERFIL Y RECUPERACIÓN DE USUARIO / CONTRASEÑA POR WHATSAPP
+       ========================================================================= */
+    function getRecoveryTargetPhone() {
+      if (state?.config?.recoveryPhone) return state.config.recoveryPhone;
+      const admWithPhone = state?.users?.find(u => u.role === 'admin' && u.phone);
+      if (admWithPhone) return admWithPhone.phone;
+      return state?.config?.phone || '';
+    }
+
+    function openProfileModal(focus = '') {
+      if (!currentUser) return;
+      const live = state.users.find(u => u.username.toLowerCase() === currentUser.username.toLowerCase()) || currentUser;
+      const msgEl = document.getElementById('profMsg');
+      msgEl.classList.add('hidden');
+      msgEl.textContent = '';
+
+      document.getElementById('profRoleSub').textContent = `Rol: ${live.role}`;
+      document.getElementById('profUsername').value = live.username;
+      document.getElementById('profPhone').value = live.phone || '';
+      document.getElementById('profNewPass').value = '';
+      document.getElementById('profNewPassConfirm').value = '';
+      document.getElementById('profCurrentAuth').value = '';
+      document.getElementById('profNewToken').value = '';
+      document.getElementById('profNewTokenConfirm').value = '';
+
+      const isAdmin = live.role === 'admin';
+      document.getElementById('profAdminTokenBox').classList.toggle('hidden', !isAdmin);
+      renderSecurityStatus();
+      openModal('modalProfile');
+      if (focus === 'security' && isAdmin) {
+        setTimeout(() => document.getElementById('profNewToken')?.focus(), 100);
+      }
+    }
+
+    function showProfileMsg(msg, isOk = false) {
+      const el = document.getElementById('profMsg');
+      el.className = `banner ${isOk ? 'banner-ok' : 'banner-err'}`;
+      el.textContent = `${isOk ? '✅' : '⚠️'} ${msg}`;
+      el.classList.remove('hidden');
+      toast(msg, isOk ? 'ok' : 'err');
+      return isOk;
+    }
+
+    function saveProfileInfo(e) {
+      e.preventDefault();
+      if (!currentUser) return;
+      const live = state.users.find(u => u.username.toLowerCase() === currentUser.username.toLowerCase());
+      if (!live) return;
+
+      const oldKey = live.username.toLowerCase();
+      const username = document.getElementById('profUsername').value.trim().replace(/\s+/g, '');
+      const phone = document.getElementById('profPhone').value.trim();
+      const newPass = document.getElementById('profNewPass').value;
+      const newPassConfirm = document.getElementById('profNewPassConfirm').value;
+
+      if (!username) return showProfileMsg('Ingresá un nombre de usuario válido (sin espacios).');
+      if (username.toLowerCase() !== oldKey && state.users.some(u => u.username.toLowerCase() === username.toLowerCase())) {
+        return showProfileMsg(`El usuario "${username}" ya existe.`);
+      }
+      if (newPass || newPassConfirm) {
+        if (newPass.length < MIN_PWD_LEN) return showProfileMsg(`La nueva contraseña debe tener al menos ${MIN_PWD_LEN} caracteres.`);
+        if (newPass !== newPassConfirm) return showProfileMsg('Las contraseñas nuevas no coinciden.');
+        setUserPasswordHashed(live, newPass);
+        delete live.recovery;
+      }
+
+      live.username = username;
+      live.phone = phone;
+      live.updatedAt = Date.now();
+      currentUser = deepClone(live);
+      lsSet(SESSION_USER_KEY, live.username);
+      lsSet(LAST_USER_KEY, live.username);
+
+      document.getElementById('profNewPass').value = '';
+      document.getElementById('profNewPassConfirm').value = '';
+      saveState();
+      renderHeader();
+      if (live.role === 'admin') { renderUsersTable(); renderDiagnostics(); }
+      showProfileMsg('Perfil actualizado correctamente.', true);
+    }
+
+    function saveProfileAdminToken(e) {
+      e.preventDefault();
+      const res = applyNewAdminToken(
+        document.getElementById('profCurrentAuth').value,
+        document.getElementById('profNewToken').value.trim(),
+        document.getElementById('profNewTokenConfirm').value.trim()
+      );
+      if (!res.ok) return showProfileMsg(res.msg, false);
+      document.getElementById('profCurrentAuth').value = '';
+      document.getElementById('profNewToken').value = '';
+      document.getElementById('profNewTokenConfirm').value = '';
+      showProfileMsg(res.msg, true);
+    }
+
+    function revokeProfileAdminToken() {
+      performRevokeAdminToken(document.getElementById('profCurrentAuth').value, () => {
+        document.getElementById('profCurrentAuth').value = '';
+        showProfileMsg('Token privado revocado.', true);
+      });
+    }
+
+    function openRecoverModal(tab = 'pass') {
+      clearRecoverMessages();
+      const loginU = document.getElementById('loginUser')?.value?.trim() || '';
+      if (loginU) document.getElementById('recPassUser').value = loginU;
+      const hasTok = hasCustomAdminToken();
+      document.getElementById('recAdminTokenResetForm').classList.toggle('hidden', !hasTok);
+      document.getElementById('recUserAdminTokenForm').classList.toggle('hidden', !hasTok);
+      switchRecoverTab(tab);
+      openModal('modalRecover');
+    }
+
+    function clearRecoverMessages() {
+      ['recErrorMsg', 'recSuccessMsg'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) { el.textContent = ''; el.classList.add('hidden'); }
+      });
+    }
+    function showRecoverMsg(msg, isOk = false) {
+      clearRecoverMessages();
+      const el = document.getElementById(isOk ? 'recSuccessMsg' : 'recErrorMsg');
+      if (el) {
+        el.textContent = `${isOk ? '✅' : '⚠️'} ${msg}`;
+        el.classList.remove('hidden');
+      }
+      toast(msg, isOk ? 'ok' : 'err');
+      return isOk;
+    }
+
+    function switchRecoverTab(tab) {
+      clearRecoverMessages();
+      const isPass = tab !== 'user';
+      document.getElementById('recTabPass').classList.toggle('btn-primary', isPass);
+      document.getElementById('recTabUser').classList.toggle('btn-primary', !isPass);
+      document.getElementById('recSectionPass').classList.toggle('hidden', !isPass);
+      document.getElementById('recSectionUser').classList.toggle('hidden', isPass);
+    }
+
+    function handleRecoverPassRequestWa() {
+      const uname = document.getElementById('recPassUser').value.trim();
+      if (!uname) return showRecoverMsg('Escribí tu nombre de usuario para solicitar el código.');
+
+      const now = Date.now();
+      state.recoveryRequests.unshift({
+        id: 'rec_' + now + '_' + Math.random().toString(36).slice(2, 5),
+        type: 'password',
+        username: uname,
+        phone: '',
+        status: 'pendiente',
+        createdAtMs: now,
+        updatedAt: now,
+        date: new Date(now).toLocaleString('es-AR')
+      });
+      if (state.recoveryRequests.length > 200) state.recoveryRequests.length = 200;
+      saveState();
+      if (hasSupabase() && navigator.onLine) runAutoSyncCycle();
+
+      const adminWa = formatPhoneForWA(getRecoveryTargetPhone());
+      const msg = encodeURIComponent(
+        `Hola! Necesito recuperar mi contraseña en *${state.config.storeName || 'Embalando'} POS*.\n` +
+        `Mi usuario es: *${uname}*\n` +
+        `¿Me enviás el código de 6 dígitos desde Admin → Usuarios → Código WA?`
+      );
+      const url = adminWa ? `https://wa.me/${adminWa}?text=${msg}` : `https://wa.me/?text=${msg}`;
+      window.open(url, '_blank', 'noopener,noreferrer');
+      showRecoverMsg('Solicitud enviada. Cuando el Administrador te pase el código de 6 dígitos, ingresalo en el paso 2.', true);
+    }
+
+    function handleRecoverPassWithCode(e) {
+      e.preventDefault();
+      const uname = document.getElementById('recPassUser').value.trim();
+      const code = document.getElementById('recPassCode').value.trim().replace(/\D+/g, '');
+      const newPass = document.getElementById('recPassNew').value;
+      const confirmPass = document.getElementById('recPassNewConfirm').value;
+
+      if (!uname) return showRecoverMsg('Ingresá tu usuario arriba.');
+      if (code.length !== 6) return showRecoverMsg('El código de recuperación debe tener exactamente 6 dígitos.');
+      if (newPass.length < MIN_PWD_LEN) return showRecoverMsg(`La nueva contraseña debe tener al menos ${MIN_PWD_LEN} caracteres.`);
+      if (newPass !== confirmPass) return showRecoverMsg('Las contraseñas nuevas no coinciden.');
+
+      const user = state.users.find(u => u.username.toLowerCase() === uname.toLowerCase());
+      if (!user || !user.recovery || !user.recovery.codeHash) {
+        return showRecoverMsg('No hay un código activo para ese usuario. Pedile uno nuevo al Admin por WhatsApp (si cambiaron de celular, tocá Sync primero).');
+      }
+      if (Date.now() > Number(user.recovery.expiresAt || 0)) {
+        delete user.recovery;
+        user.updatedAt = Date.now();
+        saveState();
+        return showRecoverMsg('El código ya venció (dura 15 minutos). Solicitá uno nuevo por WhatsApp.');
+      }
+      if (Number(user.recovery.attempts || 0) >= MAX_RECOVERY_ATTEMPTS) {
+        delete user.recovery;
+        user.updatedAt = Date.now();
+        saveState();
+        return showRecoverMsg('Se superó el límite de intentos fallidos. Solicitá un nuevo código al Administrador.');
+      }
+
+      const valid = safeEqual(hashSecret(code, user.recovery.codeSalt), user.recovery.codeHash);
+      if (!valid) {
+        user.recovery.attempts = Number(user.recovery.attempts || 0) + 1;
+        user.updatedAt = Date.now();
+        saveState();
+        const left = Math.max(0, MAX_RECOVERY_ATTEMPTS - user.recovery.attempts);
+        return showRecoverMsg(`Código incorrecto. Te quedan ${left} intento(s).`);
+      }
+
+      setUserPasswordHashed(user, newPass);
+      delete user.recovery;
+      state.recoveryRequests.forEach(r => {
+        if (r.username.toLowerCase() === uname.toLowerCase() && (r.status === 'pendiente' || r.status === 'enviado')) {
+          r.status = 'resuelto';
+          r.updatedAt = Date.now();
+        }
+      });
+      saveState();
+
+      document.getElementById('recPassCode').value = '';
+      document.getElementById('recPassNew').value = '';
+      document.getElementById('recPassNewConfirm').value = '';
+      closeModal('modalRecover');
+
+      currentUser = deepClone(user);
+      lsSet(LAST_USER_KEY, user.username);
+      lsSet(SESSION_USER_KEY, user.username);
+      renderApp();
+      toast('Contraseña restablecida correctamente', 'ok');
+    }
+
+    function handleRecoverPassWithToken(e) {
+      e.preventDefault();
+      const uname = document.getElementById('recPassUser').value.trim();
+      const tok = document.getElementById('recPassAdminToken').value.trim();
+      const newPass = document.getElementById('recPassAdminNew').value;
+      const confirmPass = document.getElementById('recPassAdminNewConfirm').value;
+
+      if (!verifyAdminToken(tok)) return showRecoverMsg('Token privado de Admin incorrecto.');
+      if (newPass.length < MIN_PWD_LEN) return showRecoverMsg(`La nueva contraseña debe tener al menos ${MIN_PWD_LEN} caracteres.`);
+      if (newPass !== confirmPass) return showRecoverMsg('Las contraseñas no coinciden.');
+
+      const admins = state.users.filter(u => u.role === 'admin');
+      let target = null;
+      if (uname) {
+        target = admins.find(u => u.username.toLowerCase() === uname.toLowerCase());
+      } else if (admins.length === 1) {
+        target = admins[0];
+      }
+      if (!target) return showRecoverMsg('Ingresá tu usuario Administrador exacto arriba.');
+
+      setUserPasswordHashed(target, newPass);
+      delete target.recovery;
+      saveState();
+
+      document.getElementById('recPassAdminToken').value = '';
+      document.getElementById('recPassAdminNew').value = '';
+      document.getElementById('recPassAdminNewConfirm').value = '';
+      closeModal('modalRecover');
+
+      currentUser = deepClone(target);
+      lsSet(LAST_USER_KEY, target.username);
+      lsSet(SESSION_USER_KEY, target.username);
+      renderApp();
+      toast('Clave de Administrador restablecida con tu Token', 'ok');
+    }
+
+    function handleRecoverUserRequestWa() {
+      const phone = document.getElementById('recUserPhone').value.trim();
+      const digits = phone.replace(/\D+/g, '');
+      if (digits.length < 6) return showRecoverMsg('Ingresá tu número de WhatsApp registrado (mínimo 6 dígitos).');
+
+      const now = Date.now();
+      state.recoveryRequests.unshift({
+        id: 'rec_' + now + '_' + Math.random().toString(36).slice(2, 5),
+        type: 'username',
+        username: '',
+        phone,
+        status: 'pendiente',
+        createdAtMs: now,
+        updatedAt: now,
+        date: new Date(now).toLocaleString('es-AR')
+      });
+      if (state.recoveryRequests.length > 200) state.recoveryRequests.length = 200;
+      saveState();
+      if (hasSupabase() && navigator.onLine) runAutoSyncCycle();
+
+      const adminWa = formatPhoneForWA(getRecoveryTargetPhone());
+      const msg = encodeURIComponent(
+        `Hola! Olvidé mi usuario en *${state.config.storeName || 'Embalando'} POS*.\n` +
+        `Mi WhatsApp registrado es: *${phone}*\n` +
+        `¿Me lo reenviás desde Admin → Usuarios → Usuario WA?`
+      );
+      const url = adminWa ? `https://wa.me/${adminWa}?text=${msg}` : `https://wa.me/?text=${msg}`;
+      window.open(url, '_blank', 'noopener,noreferrer');
+      showRecoverMsg('Solicitud enviada por WhatsApp al Administrador.', true);
+    }
+
+    function handleRecoverUserWithToken(e) {
+      e.preventDefault();
+      const tok = document.getElementById('recUserAdminToken').value.trim();
+      if (!verifyAdminToken(tok)) return showRecoverMsg('Token privado de Admin incorrecto.');
+      const admins = state.users.filter(u => u.role === 'admin').map(u => u.username);
+      if (!admins.length) return showRecoverMsg('No hay cuentas Administrador registradas.');
+      document.getElementById('loginUser').value = admins[0];
+      document.getElementById('recUserAdminToken').value = '';
+      showRecoverMsg(`Tu usuario Admin es: ${admins.join(', ')} (ya quedó completado en Ingresar).`, true);
+    }
+
+    function renderAdminRecoveryRequests() {
+      const pending = (state.recoveryRequests || []).filter(r => r.status === 'pendiente');
+      const badge = document.getElementById('admConfigBadge');
+      if (badge) {
+        badge.textContent = pending.length;
+        badge.classList.toggle('hidden', pending.length === 0);
+      }
+
+      if (currentUser && currentUser.role === 'admin') {
+        const fresh = pending.filter(r => !seenRecoveryIds.has(r.id));
+        if (fresh.length) {
+          fresh.forEach(r => seenRecoveryIds.add(r.id));
+          playBeep(1020, 0.12);
+          const f = fresh[0];
+          toast(`🔑 Recuperación solicitada: ${f.username || f.phone}`, 'warn');
+        }
+      }
+
+      const wrap = document.getElementById('adminRecoveryRequestsWrap');
+      const list = document.getElementById('adminRecoveryRequestsList');
+      if (!wrap || !list) return;
+      wrap.classList.toggle('hidden', pending.length === 0);
+      if (!pending.length) { list.innerHTML = ''; return; }
+
+      list.innerHTML = pending.map(r => {
+        const isUserRec = r.type === 'username';
+        const matched = isUserRec && r.phone
+          ? state.users.find(u => u.phone && u.phone.replace(/\D+/g, '').slice(-8) === r.phone.replace(/\D+/g, '').slice(-8))
+          : state.users.find(u => u.username.toLowerCase() === String(r.username || '').toLowerCase());
+        return `
+          <div class="req-card pending" style="padding:10px 12px;">
+            <div>
+              <div style="font-size:13px;"><b>${isUserRec ? 'Olvidó su USUARIO' : 'Olvidó su CONTRASEÑA'}</b> · ${esc(isUserRec ? r.phone : r.username)}</div>
+              <div class="muted" style="font-size:11px;">${esc(r.date || '')} (${fmtRelative(r.createdAtMs)}) · ${matched ? `Cuenta encontrada: <b>${esc(matched.username)}</b>` : 'No coincide exactamente'}</div>
+            </div>
+            <div class="row" style="gap:4px;">
+              ${matched
+                ? (isUserRec
+                    ? `<button type="button" class="btn btn-xs btn-info" data-rec-action="user" data-rec-id="${esc(r.id)}" data-user="${esc(matched.username)}">👤 Enviar usuario WA</button>`
+                    : `<button type="button" class="btn btn-xs btn-ok" data-rec-action="code" data-rec-id="${esc(r.id)}" data-user="${esc(matched.username)}">🔑 Generar código WA</button>`)
+                : ''}
+              <button type="button" class="btn btn-xs btn-ghost text-err" data-rec-action="dismiss" data-rec-id="${esc(r.id)}">Descartar</button>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function generateSixDigitCode() {
+      if (window.crypto && window.crypto.getRandomValues) {
+        const arr = new Uint32Array(1);
+        window.crypto.getRandomValues(arr);
+        return String(100000 + (arr[0] % 900000));
+      }
+      return String(Math.floor(100000 + Math.random() * 900000));
+    }
+
+    function openAdminSendCodeModal(uname, reqId = '') {
+      const user = state.users.find(u => u.username === uname);
+      if (!user) return toast('Usuario no encontrado', 'err');
+      const code = generateSixDigitCode();
+      const salt = makeSalt();
+      const now = Date.now();
+      user.recovery = {
+        codeHash: hashSecret(code, salt),
+        codeSalt: salt,
+        expiresAt: now + RECOVERY_CODE_TTL_MS,
+        attempts: 0,
+        requestedAt: now
+      };
+      user.updatedAt = now;
+      if (reqId) {
+        const req = state.recoveryRequests.find(r => r.id === reqId);
+        if (req) { req.status = 'enviado'; req.updatedAt = now; }
+      }
+      saveState();
+      renderUsersTable();
+
+      generatedRecoveryInfo = { username: user.username, code, reqId };
+      document.getElementById('recCodeUserInfo').innerHTML = `Enviando código para restablecer la contraseña de <b>${esc(user.username)}</b> (${esc(user.role)}).`;
+      document.getElementById('recCodeBigValue').textContent = code;
+      document.getElementById('recCodeTargetPhone').value = user.phone || '';
+      openModal('modalRecoveryCode');
+    }
+
+    function buildRecoveryCodeMessage(uname, code) {
+      return `🔐 *${state.config.storeName || 'Embalando'} POS — Recuperación de contraseña*\n` +
+        `Usuario: *${uname}*\n` +
+        `Código de un solo uso: *${code}*\n` +
+        `Válido por 15 minutos. Entrá a "¿Olvidaste tu usuario o contraseña?" → "Ya recibí el código" para elegir tu nueva clave.`;
+    }
+
+    function sendGeneratedCodeWa() {
+      if (!generatedRecoveryInfo) return;
+      const phoneInput = document.getElementById('recCodeTargetPhone').value.trim();
+      const user = state.users.find(u => u.username === generatedRecoveryInfo.username);
+      if (user && phoneInput && phoneInput !== user.phone) {
+        user.phone = phoneInput;
+        user.updatedAt = Date.now();
+        saveState();
+        renderUsersTable();
+      }
+      const phone = formatPhoneForWA(phoneInput);
+      const text = encodeURIComponent(buildRecoveryCodeMessage(generatedRecoveryInfo.username, generatedRecoveryInfo.code));
+      const url = phone ? `https://wa.me/${phone}?text=${text}` : `https://wa.me/?text=${text}`;
+      window.open(url, '_blank', 'noopener,noreferrer');
+      toast('WhatsApp abierto con el código de recuperación', 'ok');
+    }
+
+    function copyGeneratedCode() {
+      if (!generatedRecoveryInfo) return;
+      copyTextSafe(buildRecoveryCodeMessage(generatedRecoveryInfo.username, generatedRecoveryInfo.code), 'Mensaje con código copiado');
+    }
+
+    function sendUsernameByWa(uname, reqId = '') {
+      const user = state.users.find(u => u.username === uname);
+      if (!user) return toast('Usuario no encontrado', 'err');
+      if (reqId) {
+        const req = state.recoveryRequests.find(r => r.id === reqId);
+        if (req) { req.status = 'resuelto'; req.updatedAt = Date.now(); saveState(); renderAdminRecoveryRequests(); }
+      }
+      const phone = formatPhoneForWA(user.phone || '');
+      const text = encodeURIComponent(
+        `👤 *${state.config.storeName || 'Embalando'} POS — Recordatorio de usuario*\n` +
+        `Tu nombre de usuario es: *${user.username}* (rol: ${user.role}).\n` +
+        `Acceso: ${location.origin}${location.pathname}`
+      );
+      const url = phone ? `https://wa.me/${phone}?text=${text}` : `https://wa.me/?text=${text}`;
+      window.open(url, '_blank', 'noopener,noreferrer');
+      toast('WhatsApp abierto con el usuario', 'ok');
+    }
+
+    function dismissRecoveryRequest(reqId) {
+      const req = state.recoveryRequests.find(r => r.id === reqId);
+      if (!req) return;
+      req.status = 'descartado';
+      req.updatedAt = Date.now();
+      saveState();
+      renderAdminRecoveryRequests();
+      toast('Solicitud descartada');
     }
 
     function renderUsersTable() {
@@ -4241,7 +5328,7 @@
         u.updatedAt = Date.now();
         if (currentUser && currentUser.username.toLowerCase() === editKey) {
           currentUser = deepClone(u);
-          localStorage.setItem(SESSION_USER_KEY, u.username);
+          lsSet(SESSION_USER_KEY, u.username);
         }
       } else {
         if (pass.length < MIN_PWD_LEN) return showUserModalError(`La contraseña debe tener al menos ${MIN_PWD_LEN} caracteres.`);
@@ -4289,16 +5376,19 @@
     }
 
     function renderDiagnostics() {
+      const el = document.getElementById('diagInfo');
+      if (!el) return;
       const rawLen = JSON.stringify(state).length;
       const kb = Math.round(rawLen / 1024);
       const withPhotos = state.products.filter(p => !!p.photo).length;
       const pendingDeltas = Object.keys(syncMeta.pendingStockDeltas || {}).length;
       const hashedUsers = state.users.filter(u => Boolean(u.passHash)).length;
-      document.getElementById('diagInfo').textContent =
+      el.textContent =
+        `Versión: ${APP_VERSION} · Protocolo: ${location.protocol}\n` +
         `Productos: ${state.products.length} (${withPhotos} con foto) · Ventas: ${state.sales.length} · Pedidos: ${state.requests.length}\n` +
         `Usuarios cifrados (SHA-256): ${hashedUsers}/${state.users.length} · Token Admin: ${hasCustomAdminToken() ? 'Activo (privado)' : 'Sin configurar'}\n` +
         `Tamaño estado: ~${kb} KB (límite típico localStorage: ~5000 KB)\n` +
-        `Pendiente sync: ${syncMeta.syncDirty ? 'SÍ' : 'NO'} · Deltas en cola: ${pendingDeltas} · Protocolo: ${location.protocol}`;
+        `Pendiente sync: ${syncMeta.syncDirty ? 'SÍ' : 'NO'} · Deltas en cola: ${pendingDeltas}${lastRuntimeError ? `\nÚltimo error: ${lastRuntimeError}` : ''}`;
     }
 
     function exportBackupJSON() {
@@ -4442,21 +5532,7 @@
 
     function copyTicketText() {
       if (!lastTicket) return;
-      const txt = buildTicketPlainText(lastTicket);
-      const ta = document.createElement('textarea');
-      ta.value = txt;
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.focus();
-      ta.select();
-      try {
-        document.execCommand('copy');
-        toast('Comprobante copiado', 'ok');
-      } catch {
-        toast('No se pudo copiar el texto', 'warn');
-      }
-      ta.remove();
+      copyTextSafe(buildTicketPlainText(lastTicket), 'Comprobante copiado');
     }
 
     function printTicket(format = '80mm') {
@@ -4530,6 +5606,7 @@
           const now = Date.now();
           target.voided = true;
           target.voidedBy = currentUser?.username || 'admin';
+          target.updatedAt = now;
           const isReturn = target.type === 'devolucion';
           let legacyNoItems = false;
           if (Array.isArray(target.items) && target.items.length) {
@@ -4636,7 +5713,6 @@
           video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } },
           audio: false
         });
-        // Si el usuario cerró el modal mientras pedía permiso, apagar tracks de inmediato
         if (mySession !== scannerSessionId) {
           stream.getTracks().forEach(t => { try { t.stop(); } catch {} });
           return;
@@ -4933,20 +6009,20 @@
        DELEGACIÓN DE EVENTOS (100% inmune a comillas y XSS en nombres/categorías)
        ========================================================================= */
     function bindDelegatedEvents() {
-      document.getElementById('sellerCatChips').addEventListener('click', e => {
+      document.getElementById('sellerCatChips')?.addEventListener('click', e => {
         const btn = e.target.closest('[data-cat]');
         if (!btn) return;
         sellerCategoryFilter = btn.dataset.cat;
         renderSellerCatalog();
       });
 
-      document.getElementById('sellerProductsGrid').addEventListener('click', e => {
+      document.getElementById('sellerProductsGrid')?.addEventListener('click', e => {
         const btn = e.target.closest('[data-action][data-id]');
         if (!btn || btn.disabled) return;
         openQtyModal(btn.dataset.action, btn.dataset.id);
       });
 
-      document.getElementById('cartItemsList').addEventListener('click', e => {
+      document.getElementById('cartItemsList')?.addEventListener('click', e => {
         const btn = e.target.closest('[data-cart-action][data-id]');
         if (!btn) return;
         const { cartAction, id, qty } = btn.dataset;
@@ -4955,30 +6031,30 @@
         else if (cartAction === 'rm') removeCartItem(id);
       });
 
-      document.getElementById('cartItemsList').addEventListener('change', e => {
+      document.getElementById('cartItemsList')?.addEventListener('change', e => {
         const inp = e.target.closest('[data-cart-input]');
         if (!inp) return;
         setCartItemQty(inp.dataset.cartInput, inp.value);
       });
 
-      document.getElementById('sellerRequestsList').addEventListener('click', e => {
+      document.getElementById('sellerRequestsList')?.addEventListener('click', e => {
         const btn = e.target.closest('[data-req-cancel]');
         if (btn) cancelRequest(btn.dataset.reqCancel);
       });
 
-      document.getElementById('warehouseRequestsList').addEventListener('click', e => {
+      document.getElementById('warehouseRequestsList')?.addEventListener('click', e => {
         const btn = e.target.closest('[data-wh-action][data-id]');
         if (!btn) return;
         if (btn.dataset.whAction === 'done') markRequestPrepared(btn.dataset.id);
         else if (btn.dataset.whAction === 'cancel') cancelRequest(btn.dataset.id);
       });
 
-      document.getElementById('whLowStockList').addEventListener('click', e => {
+      document.getElementById('whLowStockList')?.addEventListener('click', e => {
         const btn = e.target.closest('[data-wh-select]');
         if (btn) selectStockProduct(btn.dataset.whSelect);
       });
 
-      document.getElementById('adminProductsList').addEventListener('click', e => {
+      document.getElementById('adminProductsList')?.addEventListener('click', e => {
         const btn = e.target.closest('[data-adm-prod][data-id]');
         if (!btn) return;
         const { admProd, id } = btn.dataset;
@@ -4987,36 +6063,46 @@
         else if (admProd === 'del') confirmDeleteProduct(id);
       });
 
-      document.getElementById('adminSalesTable').addEventListener('click', e => {
+      document.getElementById('adminSalesTable')?.addEventListener('click', e => {
         const btn = e.target.closest('[data-ticket-id]');
         if (btn) openTicketById(btn.dataset.ticketId);
       });
 
-      document.getElementById('adminUsersList').addEventListener('click', e => {
+      document.getElementById('adminUsersList')?.addEventListener('click', e => {
         const btn = e.target.closest('[data-usr-action][data-user]');
         if (!btn) return;
-        if (btn.dataset.usrAction === 'edit') openUserModal(btn.dataset.user);
-        else if (btn.dataset.usrAction === 'del') confirmDeleteUser(btn.dataset.user);
+        const { usrAction, user } = btn.dataset;
+        if (usrAction === 'edit') openUserModal(user);
+        else if (usrAction === 'wa_code') openAdminSendCodeModal(user);
+        else if (usrAction === 'wa_user') sendUsernameByWa(user);
+        else if (usrAction === 'del') confirmDeleteUser(user);
       });
 
-      document.getElementById('scannerMatchesList').addEventListener('click', e => {
+      document.getElementById('adminRecoveryRequestsList')?.addEventListener('click', e => {
+        const btn = e.target.closest('[data-rec-action][data-rec-id]');
+        if (!btn) return;
+        const { recAction, recId, user } = btn.dataset;
+        if (recAction === 'code' && user) openAdminSendCodeModal(user, recId);
+        else if (recAction === 'user' && user) sendUsernameByWa(user, recId);
+        else if (recAction === 'dismiss') dismissRecoveryRequest(recId);
+      });
+
+      document.getElementById('scannerMatchesList')?.addEventListener('click', e => {
         const btn = e.target.closest('[data-match-id][data-match-action]');
         if (btn) pickVisualMatch(btn.dataset.matchId, btn.dataset.matchAction);
       });
 
-      // Cierre con Escape del modal activo (apagando la cámara si está abierta)
       window.addEventListener('keydown', e => {
         if (e.key !== 'Escape') return;
-        if (!document.getElementById('modalScanner').classList.contains('hidden')) {
+        if (!document.getElementById('modalScanner')?.classList.contains('hidden')) {
           closeScanner();
           return;
         }
-        ['modalConfirm', 'modalUser', 'modalTicket', 'modalQty', 'modalProduct', 'modalCloudSetup'].forEach(id => {
+        ['modalConfirm', 'modalUser', 'modalTicket', 'modalQty', 'modalProduct', 'modalCloudSetup', 'modalAuthDiag', 'modalProfile', 'modalRecover', 'modalRecoveryCode'].forEach(id => {
           document.getElementById(id)?.classList.add('hidden');
         });
       });
 
-      // Limpiar DOM temporal de impresión al cerrar diálogo de PDF/impresora
       window.addEventListener('afterprint', () => {
         const root = document.getElementById('printRoot');
         if (root) root.innerHTML = '';
@@ -5030,14 +6116,15 @@
     window.addEventListener('DOMContentLoaded', () => {
       try {
         initTheme();
+        loadSoundPref();
         bindDelegatedEvents();
         loadInitialState();
         loadSyncMeta();
 
-        const lastUser = localStorage.getItem(LAST_USER_KEY);
+        const lastUser = lsGet(LAST_USER_KEY);
         if (lastUser) document.getElementById('loginUser').value = lastUser;
 
-        const sessionUname = localStorage.getItem(SESSION_USER_KEY);
+        const sessionUname = lsGet(SESSION_USER_KEY);
         if (sessionUname) {
           const found = state.users.find(u => u.username.toLowerCase() === sessionUname.toLowerCase());
           if (found) currentUser = deepClone(found);
@@ -5049,6 +6136,7 @@
           if (hasSupabase() && syncMeta.autoSyncEnabled) runAutoSyncCycle();
         });
       } catch (err) {
+        lastRuntimeError = `init: ${err?.message || err}`;
         console.error('Error al inicializar Embalando POS:', err);
         toast('Error de inicio recuperado automáticamente', 'warn');
       }
