@@ -657,6 +657,8 @@
         let reqProductId = null;
         let mpPhotoData = '';
         let scannerInstance = null;
+        let scannerStream = null;
+        let scannerScanTimer = null;
         let scannerTarget = 'seller';
         let deferredInstallPrompt = null;
 
@@ -1594,10 +1596,76 @@
             if (!statusEl) {
                 statusEl = document.createElement('p');
                 statusEl.id = 'scanner-status';
-                statusEl.className = 'text-xs text-gray-300 text-center p-3';
+                statusEl.className = 'text-xs text-gray-200 text-center p-2 bg-black/70';
                 readerEl.appendChild(statusEl);
             }
             statusEl.textContent = msg;
+        }
+        async function stopNativeScanner() {
+            if (scannerScanTimer) {
+                clearInterval(scannerScanTimer);
+                scannerScanTimer = null;
+            }
+            if (scannerStream) {
+                try {
+                    scannerStream.getTracks().forEach(t => t.stop());
+                } catch (e) {}
+                scannerStream = null;
+            }
+        }
+        async function startNativeVideoFallback(readerEl) {
+            await stopNativeScanner();
+            const video = document.createElement('video');
+            video.setAttribute('playsinline', '');
+            video.setAttribute('autoplay', '');
+            video.muted = true;
+            video.style.width = '100%';
+            video.style.height = '240px';
+            video.style.objectFit = 'cover';
+            video.style.borderRadius = '0.75rem';
+            readerEl.innerHTML = '';
+            readerEl.appendChild(video);
+
+            const attempts = [
+                { video: { facingMode: { ideal: 'environment' } }, audio: false },
+                { video: { facingMode: 'environment' }, audio: false },
+                { video: true, audio: false }
+            ];
+            let stream = null;
+            let lastErr = null;
+            for (const constraints of attempts) {
+                try {
+                    stream = await navigator.mediaDevices.getUserMedia(constraints);
+                    if (stream) break;
+                } catch (err) {
+                    lastErr = err;
+                }
+            }
+            if (!stream) throw lastErr || new Error('No se pudo acceder a la cámara');
+
+            scannerStream = stream;
+            video.srcObject = stream;
+            await video.play();
+
+            if ('BarcodeDetector' in window) {
+                try {
+                    const detector = new BarcodeDetector({
+                        formats: ['ean_13', 'ean_8', 'code_128', 'code_39', 'upc_a', 'upc_e', 'qr_code']
+                    });
+                    setScannerStatus('Cámara activa — apuntá al código de barras.');
+                    scannerScanTimer = setInterval(async () => {
+                        if (video.readyState < 2) return;
+                        try {
+                            const codes = await detector.detect(video);
+                            if (codes && codes.length && codes[0].rawValue) {
+                                handleScannedCode(codes[0].rawValue);
+                            }
+                        } catch (e) {}
+                    }, 350);
+                    return;
+                } catch (e) {}
+            }
+            setScannerStatus('Cámara activa. Si no lee automático, escribí el código abajo.');
         }
         async function openScanner(target) {
             scannerTarget = target;
@@ -1614,10 +1682,6 @@
                 setScannerStatus('Este navegador no expone la cámara. Usá el campo manual de abajo.');
                 return;
             }
-            if (!window.Html5Qrcode) {
-                setScannerStatus('No cargó el lector de cámara. Verificá conexión o escribí el código abajo.');
-                return;
-            }
 
             setScannerStatus('Solicitando permiso de cámara...');
             try {
@@ -1626,20 +1690,30 @@
                     try { await scannerInstance.clear(); } catch (e) {}
                     scannerInstance = null;
                 }
-                scannerInstance = new Html5Qrcode('reader');
-                const config = { fps: 10, qrbox: { width: 220, height: 150 }, rememberLastUsedCamera: true };
-                try {
-                    await scannerInstance.start({ facingMode: { ideal: 'environment' } }, config, (decoded) => {
-                        handleScannedCode(decoded);
-                    });
-                } catch (camErr) {
-                    const cams = await Html5Qrcode.getCameras();
-                    if (!cams || !cams.length) throw camErr;
-                    const backCam = cams.find(c => /back|rear|environment|trasera/i.test(c.label)) || cams[0];
-                    await scannerInstance.start(backCam.id, config, (decoded) => {
-                        handleScannedCode(decoded);
-                    });
+                if (window.Html5Qrcode) {
+                    scannerInstance = new Html5Qrcode('reader');
+                    const config = { fps: 10, qrbox: { width: 220, height: 150 }, rememberLastUsedCamera: true };
+                    try {
+                        await scannerInstance.start({ facingMode: { ideal: 'environment' } }, config, (decoded) => {
+                            handleScannedCode(decoded);
+                        });
+                        return;
+                    } catch (camErr) {
+                        try {
+                            const cams = await Html5Qrcode.getCameras();
+                            if (cams && cams.length) {
+                                const backCam = cams.find(c => /back|rear|environment|trasera/i.test(c.label)) || cams[0];
+                                await scannerInstance.start(backCam.id, config, (decoded) => {
+                                    handleScannedCode(decoded);
+                                });
+                                return;
+                            }
+                        } catch (e) {}
+                        try { await scannerInstance.clear(); } catch (e) {}
+                        scannerInstance = null;
+                    }
                 }
+                await startNativeVideoFallback(readerEl);
             } catch (err) {
                 const name = err && err.name ? err.name : '';
                 if (name === 'NotAllowedError' || name === 'PermissionDeniedError') {
@@ -1656,6 +1730,7 @@
         }
         async function closeScanner() {
             document.getElementById('modal-scanner').classList.add('hidden');
+            await stopNativeScanner();
             if (scannerInstance) {
                 try { await scannerInstance.stop(); } catch (e) {}
                 try { await scannerInstance.clear(); } catch (e) {}
