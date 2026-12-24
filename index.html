@@ -1587,22 +1587,82 @@
         }
 
         // ===== ESCÁNER =====
-        function openScanner(target) {
+        function setScannerStatus(msg) {
+            const readerEl = document.getElementById('reader');
+            if (!readerEl) return;
+            let statusEl = document.getElementById('scanner-status');
+            if (!statusEl) {
+                statusEl = document.createElement('p');
+                statusEl.id = 'scanner-status';
+                statusEl.className = 'text-xs text-gray-300 text-center p-3';
+                readerEl.appendChild(statusEl);
+            }
+            statusEl.textContent = msg;
+        }
+        async function openScanner(target) {
             scannerTarget = target;
             document.getElementById('modal-scanner').classList.remove('hidden');
-            if (window.Html5Qrcode && !scannerInstance) {
+            const readerEl = document.getElementById('reader');
+            if (readerEl) readerEl.innerHTML = '';
+
+            const isSecure = window.isSecureContext || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+            if (!isSecure) {
+                setScannerStatus('La cámara requiere HTTPS (o localhost). Usá el campo manual de abajo.');
+                return;
+            }
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                setScannerStatus('Este navegador no expone la cámara. Usá el campo manual de abajo.');
+                return;
+            }
+            if (!window.Html5Qrcode) {
+                setScannerStatus('No cargó el lector de cámara. Verificá conexión o escribí el código abajo.');
+                return;
+            }
+
+            setScannerStatus('Solicitando permiso de cámara...');
+            try {
+                if (scannerInstance) {
+                    try { await scannerInstance.stop(); } catch (e) {}
+                    try { await scannerInstance.clear(); } catch (e) {}
+                    scannerInstance = null;
+                }
                 scannerInstance = new Html5Qrcode('reader');
-                scannerInstance.start({ facingMode: 'environment' }, { fps: 10, qrbox: 200 }, (decoded) => {
-                    handleScannedCode(decoded);
-                }).catch(() => {});
+                const config = { fps: 10, qrbox: { width: 220, height: 150 }, rememberLastUsedCamera: true };
+                try {
+                    await scannerInstance.start({ facingMode: { ideal: 'environment' } }, config, (decoded) => {
+                        handleScannedCode(decoded);
+                    });
+                } catch (camErr) {
+                    const cams = await Html5Qrcode.getCameras();
+                    if (!cams || !cams.length) throw camErr;
+                    const backCam = cams.find(c => /back|rear|environment|trasera/i.test(c.label)) || cams[0];
+                    await scannerInstance.start(backCam.id, config, (decoded) => {
+                        handleScannedCode(decoded);
+                    });
+                }
+            } catch (err) {
+                const name = err && err.name ? err.name : '';
+                if (name === 'NotAllowedError' || name === 'PermissionDeniedError') {
+                    setScannerStatus('Permiso de cámara denegado. Habilitalo en el navegador y reintentá.');
+                } else if (name === 'NotFoundError' || name === 'DevicesNotFoundError') {
+                    setScannerStatus('No se detectó cámara en este dispositivo.');
+                } else if (name === 'NotReadableError' || name === 'TrackStartError') {
+                    setScannerStatus('La cámara está en uso por otra app. Cerrala y reintentá.');
+                } else {
+                    setScannerStatus('No se pudo iniciar la cámara. Probá el código manual de abajo.');
+                }
+                toast('No se pudo abrir la cámara');
             }
         }
-        function closeScanner() {
+        async function closeScanner() {
             document.getElementById('modal-scanner').classList.add('hidden');
             if (scannerInstance) {
-                scannerInstance.stop().catch(() => {});
+                try { await scannerInstance.stop(); } catch (e) {}
+                try { await scannerInstance.clear(); } catch (e) {}
                 scannerInstance = null;
             }
+            const readerEl = document.getElementById('reader');
+            if (readerEl) readerEl.innerHTML = '';
         }
         function submitManualCode() {
             const code = document.getElementById('manual-code')?.value.trim();
